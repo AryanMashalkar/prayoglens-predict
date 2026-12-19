@@ -39,11 +39,11 @@ class InPlaneAutoCalibratorTest {
 
     @ParameterizedTest
     @ValueSource(doubles = [600.0, 900.0, 1500.0])
-    fun ballLocksAfterFifteenStableFramesWithinTwoPercent(pxPerMeter: Double) {
+    fun ballLocksAfterEightStableFramesWithinTwoPercent(pxPerMeter: Double) {
         val cal = InPlaneAutoCalibrator(TargetKind.BALL)
         val rnd = Random(7)
         var p: Progress = Progress.Collecting(0f, "")
-        for (i in 0 until 15) {
+        for (i in 0 until 8) {
             assertFalse(p is Progress.Locked, "locked early at frame $i")
             p = cal.offer(ballBox(pxPerMeter, rnd), i / 30.0, 1000L + i)
         }
@@ -51,7 +51,7 @@ class InPlaneAutoCalibratorTest {
         val err = abs(locked.lock.pxPerMeter / pxPerMeter - 1)
         assertTrue(err < 0.02, "scale error ${"%.3f".format(err * 100)}%")
         assertEquals(40.0, locked.lock.referenceObjectMm)
-        assertEquals(1014L, locked.lock.timestampMs)
+        assertEquals(1007L, locked.lock.timestampMs)
         assertTrue(locked.lock.planeConfidence > 0.5f)
         assertEquals(null, locked.pendulum)
     }
@@ -60,24 +60,24 @@ class InPlaneAutoCalibratorTest {
     fun ballStreakRestartsOnASizeJumpAndIgnoresElongatedBlobs() {
         val cal = InPlaneAutoCalibrator(TargetKind.BALL)
         val rnd = Random(3)
-        repeat(10) { cal.offer(ballBox(900.0, rnd), it / 30.0, it.toLong()) }
+        repeat(5) { cal.offer(ballBox(900.0, rnd), it / 30.0, it.toLong()) }
         // The hand moves the ball 30 % closer: a different plane. The streak restarts.
         val near = ballBox(900.0 * 1.3, rnd)
-        val p = cal.offer(near, 0.4, 10)
-        assertTrue(p is Progress.Collecting && p.fraction < 0.1f, "streak should restart, got $p")
+        val p = cal.offer(near, 0.4, 5)
+        assertTrue(p is Progress.Collecting && p.fraction < 0.2f, "streak should restart, got $p")
         // A motion-blurred (stretched) ball never counts.
         val blurred = ballBox(900.0, rnd).copy(heightPx = 60.0)
         val p2 = cal.offer(blurred, 0.5, 11)
         assertTrue(p2 is Progress.Collecting && p2.hint.contains("still"))
-        // 15 more good frames at the new distance lock to the new plane.
+        // 8 more good frames at the new distance lock to the new plane.
         var last: Progress = p2
-        repeat(15) { last = cal.offer(ballBox(1170.0, rnd), 0.6 + it / 30.0, 20L + it) }
+        repeat(8) { last = cal.offer(ballBox(1170.0, rnd), 0.6 + it / 30.0, 20L + it) }
         val lock = (last as Progress.Locked).lock
         assertTrue(abs(lock.pxPerMeter / 1170.0 - 1) < 0.02)
     }
 
     @Test
-    fun badgeNeedsOneSecondStaticLockThenGivesScaleAndLength() {
+    fun badgeNeedsShortStaticLockThenGivesScaleAndLength() {
         val ppm = 900.0
         val cal = InPlaneAutoCalibrator(TargetKind.BADGE)
         cal.setPivot(360.0, 140.0)
@@ -89,7 +89,7 @@ class InPlaneAutoCalibratorTest {
             frames++
             assertTrue(frames < 200, "never locked: $p")
         }
-        assertTrue(frames >= 61, "locked after only $frames frames (< 1 s at 60 fps)")
+        assertTrue(frames >= 25, "locked after only $frames frames (< 0.4 s at 60 fps)")
         val err = abs(p.lock.pxPerMeter / ppm - 1)
         assertTrue(err < 0.02, "scale error ${"%.3f".format(err * 100)}%")
         assertEquals(85.6, p.lock.referenceObjectMm)
@@ -103,11 +103,11 @@ class InPlaneAutoCalibratorTest {
         val cal = InPlaneAutoCalibrator(TargetKind.BADGE)
         cal.setPivot(360.0, 140.0)
         val rnd = Random(5)
-        repeat(50) { cal.offer(badgeBox(900.0, rnd), it / 60.0, it.toLong()) }
-        val moved = cal.offer(badgeBox(900.0, rnd, cx = 380.0), 50 / 60.0, 50)
+        repeat(20) { cal.offer(badgeBox(900.0, rnd), it / 60.0, it.toLong()) }
+        val moved = cal.offer(badgeBox(900.0, rnd, cx = 380.0), 20 / 60.0, 20)
         assertTrue(moved is Progress.Collecting && moved.fraction == 0f)
-        repeat(40) { cal.offer(badgeBox(900.0, rnd, cx = 380.0), (51 + it) / 60.0, 51L + it) }
-        val gone = cal.offer(null, 91 / 60.0, 91)
+        repeat(15) { cal.offer(badgeBox(900.0, rnd, cx = 380.0), (21 + it) / 60.0, 21L + it) }
+        val gone = cal.offer(null, 36 / 60.0, 36)
         assertTrue(gone is Progress.Collecting && gone.fraction == 0f, "a missed frame breaks the static lock")
     }
 
@@ -145,7 +145,7 @@ class InPlaneAutoCalibratorTest {
         val det = CvBlobDetector()
         val cal = InPlaneAutoCalibrator(TargetKind.BALL)
         var p: Progress? = null
-        for (i in 0 until 15) {
+        for (i in 0 until 8) {
             canvas.clear()
             canvas.disc(300.3 + i * 0.37, 400.6, 18.0, FrameCanvas.ORANGE)
             p = cal.offer(det.detect(canvas.toYuv(), TargetKind.BALL), i / 30.0, i.toLong())

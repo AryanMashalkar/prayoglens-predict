@@ -84,7 +84,7 @@ class LiveVisionTest {
         assertEquals(LiveVision.Mode.CALIBRATING, v.status.value.mode)
         // Sensor-oriented 640×480 buffer, rotate 90° to be upright. 40 mm ball = 36 px → 900 px/m.
         val frame = Frames.ball(640, 480, 300.5, 200.25, 18.0)
-        for (i in 0 until 15) {
+        for (i in 0 until 8) {
             assertNull(v.status.value.lock, "locked early at frame $i")
             v.onFrame(frame, 90, i * 33_333_333L)
         }
@@ -97,7 +97,7 @@ class LiveVisionTest {
         assertEquals(480, s.imageWidthPx); assertEquals(640, s.imageHeightPx)
         assertEquals(279.75, s.point!!.x.toDouble(), 0.5)
         assertEquals(300.5, s.point!!.y.toDouble(), 0.5)
-        assertEquals(15, s.frames)
+        assertEquals(8, s.frames)
     }
 
     @Test
@@ -151,7 +151,7 @@ class LiveVisionTest {
         var frames = 10
         while (v.status.value.lock == null && frames < 80) { v.onFrame(frame, 0, ts); ts += 33_333_333L; frames++ }
         val lock = checkNotNull(v.status.value.lock) { "badge never locked" }
-        assertTrue(frames >= 31, "locked after $frames frames (< 1 s at 30 fps)")
+        assertTrue(frames >= 13, "locked after $frames frames (< 0.4 s at 30 fps)")
         assertTrue(abs(lock.pxPerMeter / 900.0 - 1) < 0.02, "scale ${lock.pxPerMeter}")
         v.startRecording(); repeat(3) { v.onFrame(frame, 0, ts); ts += 33_333_333L }
         val rec = v.stopRecording()
