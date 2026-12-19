@@ -100,8 +100,25 @@ scripts/stress_test_adb.sh -i android/app/build/outputs/apk/debug/app-debug.apk 
 ```
 
 <!-- STRESS:BEGIN -->
-_No run recorded yet._
+_Measured by `scripts/stress_test_adb.sh` on 2026-12-20 01:00 — **physical device**: CPH2487, Android 16 (API 36), arm64-v8a, SM8475. Demo Replay Mode, 10 cycles per experiment, debug build._
+
+| Experiment | Cycles OK | Result | Crashes | OOMs | LMK kills | Peak RSS Phase A | Peak RSS Phase B | Native heap A / B | Dalvik heap A / B | Frames (janky) | Frame ms p50 / p90 / p99 | Thermal seen | Guardrail seen |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| bounce | 10 / 10 | DONE | 0 | 0 | 0 | 246.9 MB | 235.5 MB | 13.1 / 13.1 MB | 19 / 5.3 MB | 963 (916 (95.12%)) | 18ms / 23ms / 77ms | NONE | NONE,TEMPLATE |
+
+- **bounce**: Phase A peak RSS 246.9 MB → Phase B peak RSS 235.5 MB; delegate `na`; vision FPS (peak sampled) `na`; acoustic Δt sync `0.5` ms; SLM decode `na` tok/s; metrics lines parsed: 59; app process restarted: no; offline badge: `OFFLINE_100`.
+
+Frame timing is from `dumpsys gfxinfo` (UI thread, Demo Replay is mostly Compose screens, not the live camera). Phase A/B memory is process RSS from `/proc/self/status` sampled at every phase transition; "n/a" means the value was not logged. A run with no sideloaded `.litertlm` model exercises the template coach, so SLM decode shows `na`.
 <!-- STRESS:END -->
+
+### Real-Device Run — CPH2487 (Android 16, 16 GB RAM)
+
+Measured 2026-12-20, USB-attached, 1 device, 1 run each.
+
+- Release APK (`app-release.apk`, signed, `apksigner verify` passed): 129.6 MB (135,917,600 bytes), SHA-256 `83d68ebe6e0cffa79a1c3bfe6c0b32c9b941502fbb60ccf4cd50faf5d39aed48`.
+- Release cold start (`am start -W`, after `force-stop`): TotalTime 539 ms, WaitTime 555 ms. `AndroidRuntime:E` empty after launch (0 crashes).
+- Stress test: 10 bounce cycles, 0 crashes, 0 OOMs, 0 LMK kills. **Debug build — stress hooks require a debuggable APK**; release was not stress-tested.
+- Janky frames in that debug run were 916 of 963 (95.12%), p50/p90/p99 18/23/77 ms. This is a debug build on Compose replay screens, not the live camera; no release-build jank was measured.
 
 ## How the numbers are produced
 
