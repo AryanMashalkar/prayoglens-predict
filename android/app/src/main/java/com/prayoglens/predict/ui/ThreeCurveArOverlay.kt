@@ -97,12 +97,12 @@ fun CurveLegend(modifier: Modifier = Modifier) {
         // An ink pill, so the three curve colours read the same here as on the dark chart.
         modifier = modifier
             .background(LabColors.Background, androidx.compose.foundation.shape.RoundedCornerShape(50))
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LegendItem("Your prediction", CurveStyle.DASHED, LabColors.Prediction)
+        LegendItem("You", CurveStyle.DASHED, LabColors.Prediction)
         LegendItem("Measured", CurveStyle.SOLID, LabColors.Measured)
         LegendItem("Ideal", CurveStyle.DOTTED, LabColors.Ideal)
     }

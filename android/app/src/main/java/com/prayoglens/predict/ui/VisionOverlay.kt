@@ -3,6 +3,10 @@ package com.prayoglens.predict.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -27,13 +31,24 @@ fun VisionOverlay(status: LiveVision.Status, modifier: Modifier = Modifier) {
         if (status.imageWidthPx <= 0 || status.imageHeightPx <= 0) return@Canvas
         val map = FrameGeometry.PreviewMapping(size.width, size.height, status.imageWidthPx, status.imageHeightPx)
         val unit = 6f * density
+        if (status.mode == LiveVision.Mode.CALIBRATING && status.lock == null) {
+            val g = FrameGeometry.guide(size.width, size.height, status.kind == com.prayoglens.vision.TargetKind.BALL)
+            val dash = Stroke(width = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f * density, 10f * density)))
+            val c = Color.White.copy(alpha = 0.85f)
+            if (g.circle) drawCircle(c, radius = g.w / 2f, center = Offset(g.cx, g.cy), style = dash)
+            else drawRoundRect(c, topLeft = Offset(g.cx - g.w / 2f, g.cy - g.h / 2f), size = Size(g.w, g.h), cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()), style = dash)
+        }
         status.pivot?.let { p ->
             val (x, y) = map.toView(p.x.toDouble(), p.y.toDouble())
             drawLine(LabColors.Prediction, Offset(x - 2 * unit, y), Offset(x + 2 * unit, y), strokeWidth = unit / 3)
             drawLine(LabColors.Prediction, Offset(x, y - 2 * unit), Offset(x, y + 2 * unit), strokeWidth = unit / 3)
         }
-        status.point?.let { p ->
+        // Low-confidence fallback blobs (status-bar icons, screen edges) must never draw a reticle.
+        val confident = status.pointScore >= 0.4f ||
+            (status.pointSource == TrackSource.BRIDGED && status.mode != LiveVision.Mode.CALIBRATING)
+        status.point?.takeIf { confident }?.let { p ->
             val (x, y) = map.toView(p.x.toDouble(), p.y.toDouble())
+            if (x < size.width * 0.06f || x > size.width * 0.94f || y < size.height * 0.06f || y > size.height * 0.94f) return@let
             val bridged = status.pointSource == TrackSource.BRIDGED
             val color = if (bridged) LabColors.Measured.copy(alpha = 0.45f) else LabColors.Measured
             drawCircle(color, radius = 3 * unit, center = Offset(x, y), style = Stroke(width = unit / 2))

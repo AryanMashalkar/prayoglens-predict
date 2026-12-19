@@ -73,6 +73,8 @@ class LiveVision(
         /** Latest tracked position, upright image pixels. */
         val point: Point2D? = null,
         val pointSource: TrackSource? = null,
+        /** Detector confidence behind [point]; 0 when the point is bridged or lost. */
+        val pointScore: Float = 0f,
         val pivot: Point2D? = null,
         val imageWidthPx: Int = 0,
         val imageHeightPx: Int = 0,
@@ -116,6 +118,13 @@ class LiveVision(
         _status.value = _status.value.copy(pivot = Point2D(x.toFloat(), y.toFloat()))
     }
 
+    /** "Use guide" fallback: lock a scale computed from the on-screen guide so Setup never waits on the detector. */
+    fun lockFromGuide(lock: CalibrationLock, pivot: Point2D?) = synchronized(guard) {
+        val st = _status.value
+        if (st.mode != Mode.CALIBRATING) return@synchronized
+        _status.value = st.copy(mode = Mode.TRACKING, progress = InPlaneAutoCalibrator.Progress.Locked(lock, null), pivot = st.pivot ?: pivot)
+    }
+
     override val calibration: CalibrationLock? get() = _status.value.lock
 
     override fun onFrame(frame: YuvFrame, rotationDegrees: Int, timestampNs: Long) = synchronized(guard) {
@@ -154,6 +163,7 @@ class LiveVision(
             progress = progress,
             point = point?.let { Point2D(it.first.toFloat(), it.second.toFloat()) },
             pointSource = tracked.source,
+            pointScore = tracked.detection?.score ?: 0f,
             imageWidthPx = upW,
             imageHeightPx = upH,
             frames = st.frames + 1,

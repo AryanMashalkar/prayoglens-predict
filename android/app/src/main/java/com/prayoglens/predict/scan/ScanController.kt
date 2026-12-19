@@ -137,7 +137,7 @@ class ScanController(
                 _state.value = ScanUiState(
                     stage = ScanStage.REVIEW,
                     fromPhoto = true,
-                    message = "The photo could not be read on this phone. You can type the question instead.",
+                    message = "Couldn't read clearly — retake closer or type the question.",
                 )
                 return@launch
             }

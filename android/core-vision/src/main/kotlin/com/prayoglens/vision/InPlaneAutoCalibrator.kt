@@ -18,10 +18,10 @@ import kotlin.math.hypot
  */
 class InPlaneAutoCalibrator(
     val kind: TargetKind,
-    private val stableFrames: Int = 15,
-    private val lockDurationSec: Double = 1.0,
+    private val stableFrames: Int = 8,
+    private val lockDurationSec: Double = 0.4,
     /** Badge centre may wander this far (px) during the static lock. */
-    private val maxStaticJitterPx: Double = 3.0,
+    private val maxStaticJitterPx: Double = 5.0,
     /** A detection whose size deviates more than this from the running median breaks the streak. */
     private val sizeTolerance: Double = 0.06,
     /** Measured badge aspect may deviate this much from 85.6 / 54 before we call it tilted. */
@@ -107,7 +107,7 @@ class InPlaneAutoCalibrator(
             if (hypot(d.centerX - cx, d.centerY - cy) > maxStaticJitterPx) {
                 window.clear()
                 window.addLast(Sample(t, d.centerX, d.centerY, d.longSidePx, d.shortSidePx))
-                return collecting("Hold the badge still for one second")
+                return collecting("Hold the badge still for a moment")
             }
         }
         window.addLast(Sample(t, d.centerX, d.centerY, d.longSidePx, d.shortSidePx))
@@ -145,7 +145,7 @@ class InPlaneAutoCalibrator(
         }.coerceIn(0f, 1f)
         val text = hint ?: when (kind) {
             TargetKind.BALL -> "Hold the ball where you will drop it"
-            TargetKind.BADGE -> "Hold the badge still for one second"
+            TargetKind.BADGE -> "Hold the badge still for a moment"
         }
         return Progress.Collecting(frac, text)
     }

@@ -190,7 +190,8 @@ fun SessionApp(vm: SessionViewModel) {
             if (live && state.phase in CAMERA_PHASES) {
                 CameraBackdrop(vm.camera, Modifier.fillMaxSize())
                 // A wash of the step colour keeps ink text readable over the live preview.
-                Box(Modifier.fillMaxSize().background(LabColors.mood(state.phase).copy(alpha = 0.55f)))
+                // Setup keeps the preview clear; Observe only gets a light wash so the ball stays visible.
+                if (state.phase != SessionPhase.CALIBRATING) Box(Modifier.fillMaxSize().background(LabColors.mood(state.phase).copy(alpha = 0.18f)))
                 VisionOverlay(visionStatus, Modifier.fillMaxSize())
             }
             if (state.phase == SessionPhase.IDLE && scanState.stage != ScanStage.CLOSED) {
@@ -222,10 +223,29 @@ fun SessionApp(vm: SessionViewModel) {
             }
             Column(Modifier.fillMaxSize().safeDrawingPadding()) {
                 PhaseHeader(state.phase)
+                if (state.phase == SessionPhase.COACHING) {
+                    androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 20.dp), thickness = 1.dp, color = LabColors.Ink.copy(alpha = 0.25f))
+                    Spacer(Modifier.height(10.dp))
+                }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when (state.phase) {
                         SessionPhase.IDLE -> HomeScreen(state, c, onScan = vm::openScan)
-                        SessionPhase.CALIBRATING -> CalibrateScreen(state, horizon, stabilizer.mode, c, visionStatus)
+                        SessionPhase.CALIBRATING -> CalibrateScreen(state, horizon, stabilizer.mode, c, visionStatus, onUseGuide = {
+                            val g = FrameGeometry.guide(rootSize.width.toFloat(), rootSize.height.toFloat(), state.experimentType == ExperimentType.BALL_BOUNCE)
+                            val img = visionStatus
+                            if (img.imageWidthPx > 0 && rootSize.width > 0) {
+                                val scale = FrameGeometry.PreviewMapping(rootSize.width.toFloat(), rootSize.height.toFloat(), img.imageWidthPx, img.imageHeightPx).scale
+                                val ref = if (g.circle) 40.0 else 85.6
+                                // shortcut: guide scale assumes the object fills the guide; it is an arm-length estimate, not a measurement.
+                                vm.useGuideCalibration(
+                                    com.prayoglens.contracts.CalibrationLock(g.pxPerMeter(scale), 0.5f, ref, System.currentTimeMillis()),
+                                    com.prayoglens.contracts.Point2D(img.imageWidthPx / 2f, img.imageHeightPx * 0.12f),
+                                )
+                            } else {
+                                // Camera not delivering frames yet: fall back to an arm-length scale (about 1000 px per metre).
+                                vm.useGuideCalibration(com.prayoglens.contracts.CalibrationLock(1000.0, 0.3f, if (g.circle) 40.0 else 85.6, System.currentTimeMillis()), null)
+                            }
+                        })
                         SessionPhase.PREDICTING -> PredictScreen(state, c)
                         SessionPhase.CAPTURING -> CaptureScreen(state, c, visionStatus)
                         SessionPhase.RELEASING_VISION -> WorkingScreen("Closing the camera to free memory for reasoning…")
@@ -264,12 +284,12 @@ fun SessionApp(vm: SessionViewModel) {
                     }
                 }
             }
-            // Below the phase header so "Step n of 4" stays readable; touches pass through the panel.
+            // In the header row (PhaseHeader reserves room on its right); touches pass through the panel.
             HackTrackerHud(
                 metrics = hudMetrics,
                 visible = hudVisible,
                 onToggle = { vm.monitor.setHudVisible(!hudVisible) },
-                modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(top = 56.dp, end = 8.dp),
+                modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(top = 4.dp, end = 8.dp),
             )
         }
     }
@@ -286,7 +306,7 @@ internal fun PhaseHeader(phase: SessionPhase) {
         SessionPhase.COACHING -> 4 to "Explain"
     }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 92.dp, top = 14.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Hand-lettered poster title; screen readers get the normal-case words.
@@ -456,7 +476,12 @@ internal fun CalibrateScreen(
     mode: ImuHorizonStabilizer.Mode,
     c: SessionController,
     vision: LiveVision.Status = LiveVision.Status(),
+    onUseGuide: () -> Unit = {},
 ) {
+    if (!state.demoMode) {
+        LiveCalibrateCard(state, horizon, mode, c, vision, onUseGuide)
+        return
+    }
     ReadableColumn(spacing = 16.dp) {
         if (state.demoMode) {
             val cal = state.calibration
@@ -761,7 +786,7 @@ private fun VisionCalibrationCard(state: SessionUiState, vision: LiveVision.Stat
 @Composable
 private fun VisionHud(vision: LiveVision.Status) {
     Text(
-        "vision  ${vision.hudLine}",
+        "Optical tracker ready", // raw backend detail (e.g. CV_FALLBACK) lives in the HUD only
         style = LabType.telemetry,
         color = LabColors.InkMuted,
         modifier = Modifier.semantics { contentDescription = "Vision backend: ${vision.delegate?.hudLabel ?: vision.hudLine}" },
@@ -1008,4 +1033,55 @@ private tailrec fun android.content.Context.findActivity(): android.app.Activity
     is android.app.Activity -> this
     is android.content.ContextWrapper -> baseContext.findActivity()
     else -> null
+}
+
+/**
+ * Live Setup: the preview stays clear in the middle (the dashed guide is drawn by [VisionOverlay]);
+ * a compact card at the bottom explains what to do. "Use guide & continue" is never disabled.
+ */
+@Composable
+private fun LiveCalibrateCard(
+    state: SessionUiState,
+    horizon: Horizon,
+    mode: ImuHorizonStabilizer.Mode,
+    c: SessionController,
+    vision: LiveVision.Status,
+    onUseGuide: () -> Unit,
+) {
+    val ball = state.experimentType == ExperimentType.BALL_BOUNCE
+    val locked = state.calibration != null
+    val levelOk = !horizon.isTilted || mode == ImuHorizonStabilizer.Mode.UNAVAILABLE
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Spacer(Modifier.weight(1f))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(max = 300.dp)
+                .clipCard()
+                .verticalScroll(rememberScrollState())
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                if (ball) "Prop the phone upright (or hold steady). Line the ball up in the circle, or tap Continue."
+                else "Prop the phone upright (or hold steady). Line the badge up in the box, or tap Continue.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = LabColors.Ink,
+            )
+            VisionCalibrationCard(state, vision)
+            if (!levelOk) {
+                Text(
+                    "Tilted ${abs(horizon.rollDeg).roundToInt()}° sideways. Straighter is more accurate, but you can still continue.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LabColors.Tomato,
+                )
+            }
+            PrimaryButton(
+                text = if (locked) "Looks good — predict next" else "Use guide & continue",
+                onClick = if (locked) c::confirmCalibration else onUseGuide,
+            )
+            if (!locked) Text("Uses guide size as scale estimate.", style = MaterialTheme.typography.bodyMedium, color = LabColors.InkMuted)
+            SecondaryButton("Back to start", onClick = c::abort)
+        }
+    }
 }

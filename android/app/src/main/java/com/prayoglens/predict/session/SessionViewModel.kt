@@ -347,6 +347,13 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     /** Pendulum pivot tap, in upright image pixels. */
     fun setPivot(x: Double, y: Double) = vision.setPivot(x, y)
 
+    /** Always-available Setup exit: scale from the on-screen guide (pivot defaults to the top of the view for a pendulum). */
+    fun useGuideCalibration(lock: com.prayoglens.contracts.CalibrationLock, pivot: com.prayoglens.contracts.Point2D?) {
+        vision.lockFromGuide(lock, pivot)
+        controller.lockCalibration(lock)
+        controller.confirmCalibration()
+    }
+
     private val sonifier = CurveSonifier()
     private val player = CurveSonifierPlayer()
     private val _playing = MutableStateFlow(false)

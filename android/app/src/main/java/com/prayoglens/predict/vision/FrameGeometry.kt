@@ -35,4 +35,21 @@ object FrameGeometry {
         fun toImage(vx: Float, vy: Float): Pair<Double, Double> =
             ((vx - offX) / scale).toDouble() to ((vy - offY) / scale).toDouble()
     }
+
+    /** Centre and size (view px) of the on-screen target guide: ID badge 85.6:54, or a circle for the 40 mm ball. */
+    class Guide(val cx: Float, val cy: Float, val w: Float, val h: Float, val circle: Boolean) {
+        /** Image pixels per metre if the real object fills the guide exactly. */
+        fun pxPerMeter(viewScale: Float): Double =
+            (w / viewScale).toDouble() / (if (circle) BALL_M else BADGE_LONG_M)
+    }
+
+    fun guide(viewW: Float, viewH: Float, ball: Boolean): Guide {
+        val cx = viewW / 2f
+        val cy = viewH * 0.38f // clear of the header above and the card below
+        return if (ball) (viewW * 0.30f).let { Guide(cx, cy, it, it, true) }
+        else (viewW * 0.60f).let { Guide(cx, cy, it, it * 54f / 85.6f, false) }
+    }
+
+    private const val BALL_M = 0.040
+    private const val BADGE_LONG_M = 0.0856
 }
