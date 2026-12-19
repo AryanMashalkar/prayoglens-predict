@@ -11,7 +11,7 @@ experiments only: a 40 mm ping-pong ball bouncing (restitution) and an ID-badge 
 - **In a browser, nothing to install:** https://prayoglens-predict.vercel.app/ — pick Ball bounce or Pendulum, draw
   or slide your prediction, press **Run the experiment**, and read the Explain card.
 - **On an Android phone:** install the
-  [v0.1.0 APK](https://github.com/Sohamkhrt/prayoglens-predict/releases/download/v0.1.0/PrayogLens-Predict-v0.1.0.apk)
+  [v0.1.0 APK](https://github.com/AryanMashalkar/prayoglens-predict/releases/download/v0.1.0/PrayogLens-Predict-v0.1.0.apk)
   (allow "install unknown apps" when asked), then turn on **Demo Replay Mode** on the home screen to run both
   experiments from recorded data with no ball, camera or microphone.
 
@@ -32,7 +32,7 @@ experiments only: a 40 mm ping-pong ball bouncing (restitution) and an ID-badge 
 | | |
 | --- | --- |
 | Web sandbox (no install) | **https://prayoglens-predict.vercel.app/** (works on a phone or laptop browser; source in [`web-sandbox/`](web-sandbox/)) |
-| Android APK | **[PrayogLens-Predict-v0.1.0.apk](https://github.com/Sohamkhrt/prayoglens-predict/releases/download/v0.1.0/PrayogLens-Predict-v0.1.0.apk)** ([release page](https://github.com/Sohamkhrt/prayoglens-predict/releases/tag/v0.1.0); Android 8.0+, signed release build) |
+| Android APK | **[PrayogLens-Predict-v0.1.0.apk](https://github.com/AryanMashalkar/prayoglens-predict/releases/download/v0.1.0/PrayogLens-Predict-v0.1.0.apk)** ([release page](https://github.com/AryanMashalkar/prayoglens-predict/releases/tag/v0.1.0); Android 8.0+, signed release build) |
 | Progress log | [`docs/PROGRESS.md`](docs/PROGRESS.md) (every Part: files, tests, what is not verified) |
 | Measured numbers | [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) |
 | Data contracts | [`docs/CONTRACTS.md`](docs/CONTRACTS.md) |
