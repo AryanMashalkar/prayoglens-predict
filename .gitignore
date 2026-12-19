@@ -35,3 +35,8 @@ Thumbs.db
 .claude/
 CLAUDE.md
 HANDOFF.md
+
+# Signing
+*.jks
+*.keystore
+keystore.properties
