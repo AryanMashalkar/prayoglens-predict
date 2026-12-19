@@ -500,7 +500,7 @@ export function QuestionPanel() {
         Solve a textbook question
       </h2>
       <p className="hint">
-        Type or paste a ball-bounce or pendulum problem. You get a labelled diagram, a simulation, the worked answer and the intuition
+        Type or paste a ball-bounce, pendulum, or NCERT Class 9–12 physics problem. You get a labelled diagram, a simulation, the worked answer and the intuition
         behind it. Everything runs in your browser; nothing is sent anywhere.
       </p>
       <label htmlFor="question-text" className="field-label">
