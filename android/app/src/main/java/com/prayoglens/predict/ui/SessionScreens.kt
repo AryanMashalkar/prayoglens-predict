@@ -438,7 +438,7 @@ private fun ScanEntryCard(onScan: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text("SCAN A QUESTION", style = MaterialTheme.typography.titleMedium, color = LabColors.Ink, modifier = Modifier.semantics { contentDescription = "Scan a question" })
             Text(
-                "Photograph a bounce or pendulum problem from your book. Get the answer, a moving diagram and the intuition. Works offline.",
+                "Photograph a physics problem from your book (9 NCERT topics, plus the bounce and pendulum labs). Get the answer, a moving diagram and the intuition. Works offline.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = LabColors.InkMuted,
             )

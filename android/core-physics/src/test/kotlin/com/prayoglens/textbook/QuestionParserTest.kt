@@ -35,7 +35,7 @@ class QuestionParserTest {
         assertEquals(ParseStatus.UNSUPPORTED, p.status)
         assertEquals("a projectile question", p.unsupportedTopic)
         assertTrue(p.knowns.isEmpty())
-        assertTrue(p.notes.single().contains("ball-bounce and pendulum questions only"))
+        assertTrue(p.notes.single().contains("nine offline NCERT topics"))
         assertEquals(0.0, p.confidence)
     }
 

@@ -201,8 +201,8 @@ private fun Busy(text: String) {
 private fun StartContent(actions: ScanActions) {
     var typed by rememberSaveable { mutableStateOf("") }
     Text(
-        "Photograph a ball-bounce or pendulum problem from your book. It is read on this phone, offline, and solved by " +
-            "the same physics engine as the lab: you get the answer, a moving diagram and what it means.",
+        "Photograph a physics problem from your book (motion, free fall, projectiles, pendulum and SHM, work and energy, circular motion, mirrors, lenses, vectors, or a ball bounce). It is read on this phone, offline, and solved by " +
+            "a deterministic physics engine: you get the answer, a moving diagram and what it means.",
         style = MaterialTheme.typography.bodyLarge,
         color = LabColors.InkMuted,
     )
@@ -229,8 +229,8 @@ private fun StartContent(actions: ScanActions) {
     }
     InfoCard(
         "What it can solve",
-        "Ball bounce: rebound heights, restitution, energy lost, impact speed, total distance and time, bounces until a height. " +
-            "Pendulum: period, frequency, length, g, speed and height of the swing, energy, damping. Other topics are named honestly and not guessed.",
+        "Nine offline NCERT topics: motion in a straight line, free fall, projectiles, pendulum and SHM, work and energy, circular motion, spherical mirrors, thin lenses, vector addition. " +
+            "Ball bounce and damped pendulum questions also open the live Predict-Observe-Explain labs. Other topics are named honestly and not guessed.",
     )
 }
 

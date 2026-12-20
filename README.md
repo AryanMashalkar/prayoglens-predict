@@ -4,7 +4,8 @@
 only numbers the physics actually measured.**
 
 An offline-first Predict → Observe → Explain (POE) physics lab for Android, with a zero-login web sandbox. Two
-experiments only: a 40 mm ping-pong ball bouncing (restitution) and an ID-badge lanyard pendulum (damped SHM).
+live experiments: a 40 mm ping-pong ball bouncing (restitution) and an ID-badge lanyard pendulum (damped SHM), plus a
+**Scan a question** solver for 9 offline NCERT physics topics.
 
 ## Try it
 
@@ -17,6 +18,7 @@ experiments only: a 40 mm ping-pong ball bouncing (restitution) and an ID-badge 
 
 **What works now**
 
+- Scan a question (camera, gallery or typed text): 9 offline NCERT physics topics solved by the deterministic engine, alongside the two labs.
 - Predict → Observe → Explain for both experiments, from recorded runs (web and app) or live camera + microphone (app).
 - Every number (g, restitution, energy loss, damping, period) comes from the deterministic solver, never from AI.
 - The tutor is the grounded template coach by default, in English and Hindi, and works fully offline.

@@ -120,6 +120,10 @@ Measured 2026-12-20, USB-attached, 1 device, 1 run each.
 - Stress test: 10 bounce cycles, 0 crashes, 0 OOMs, 0 LMK kills. **Debug build — stress hooks require a debuggable APK**; release was not stress-tested.
 - Janky frames in that debug run were 916 of 963 (95.12%), p50/p90/p99 18/23/77 ms. This is a debug build on Compose replay screens, not the live camera; no release-build jank was measured.
 
+### Pendulum stress run — CPH2487 (debug build)
+
+Measured 2026-12-20, 5 pendulum cycles in Demo Replay Mode: 5/5 cycles completed, 0 crashes, 0 OOMs, 0 LMK kills. Peak RSS 252.7 MB (phase A) / 247 MB (phase B). Janky frames 1468 of 1617 (90.79%), p50/p90/p99 18/22/34 ms. **This is a debug build with high Compose replay jank; it is not a release-build pass**, and release jank was not measured.
+
 ## How the numbers are produced
 
 - HUD and `PrayogMetrics` logcat lines: `Debug.getNativeHeapAllocatedSize()`, `Runtime` heap, `/proc/self/status` VmRSS,

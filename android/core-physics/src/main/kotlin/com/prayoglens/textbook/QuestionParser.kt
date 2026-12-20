@@ -46,7 +46,7 @@ object QuestionParser {
                 text = text, experiment = null, knowns = emptyList(), goals = emptyList(),
                 status = ParseStatus.UNSUPPORTED, confidence = 0.0, ocrConfidence = ocr,
                 notes = listOf(
-                    "This looks like $what. PrayogLens solves ball-bounce and pendulum questions only, " +
+                    "This looks like $what. PrayogLens could not match it to the ball-bounce and pendulum labs or to one of its nine offline NCERT topics, " +
                         "so it will not invent an answer here. You can edit the text if the photo was misread.",
                 ),
                 unassignedNumbers = emptyList(),
