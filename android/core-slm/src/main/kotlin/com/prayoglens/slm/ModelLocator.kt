@@ -9,7 +9,7 @@ import java.io.File
  */
 object ModelLocator {
     const val EXTENSION = "litertlm"
-    internal const val MIN_BYTES = 50L * 1024 * 1024
+    const val MIN_BYTES = 50L * 1024 * 1024
 
     fun find(modelsDir: File?): File? {
         if (modelsDir == null || !modelsDir.isDirectory) return null

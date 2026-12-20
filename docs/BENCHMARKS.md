@@ -115,11 +115,12 @@ Frame timing is from `dumpsys gfxinfo` (UI thread, Demo Replay is mostly Compose
 
 Measured 2026-12-20, USB-attached, 1 device, 1 run each.
 
-- Release APK (`app-release.apk`, signed, `apksigner verify` passed): 129.7 MB (135983136 bytes), SHA-256 `8514c4575ffb9ebeb0f2e587ccc325afd2dc1404176baaa70d758b8ab2ba380f`.
+- Release APK (`app-release.apk`, signed, `apksigner verify` passed, signer CN=PrayogLens): 129.7 MB (135999588 bytes), SHA-256 `0bcba5e39355ba5801c482ed93b986d6d014dc55208fa46ce443eebac26ec105` (includes the in-app resumable AI-coach downloader).
 - Release cold start (`am start -W`, after `force-stop`): TotalTime 539 ms, WaitTime 555 ms. `AndroidRuntime:E` empty after launch (0 crashes).
 - Stress test: 10 bounce cycles, 0 crashes, 0 OOMs, 0 LMK kills. **Debug build — stress hooks require a debuggable APK**; release was not stress-tested.
 - Janky frames in that debug run were 916 of 963 (95.12%), p50/p90/p99 18/23/77 ms. This is a debug build on Compose replay screens, not the live camera; no release-build jank was measured.
 - **Release-build frame timing (`dumpsys gfxinfo`, interactive UI navigation incl. the animated physics scene player, not the live camera):** 5,980 frames rendered, 46 janky (0.77%), p50/p90/p95/p99 5/10/11/16 ms. Measured on the release APK after the scene-player build: Home grid, Projectile lesson animation, solved sample question, Guide sheet; 0 AndroidRuntime errors.
+- **Final pass (release build, CPH2487, one Demo Replay bounce to EXPLAIN):** Qwen coach on the **CPU** backend at **10.2 tokens/s**. A single GPU-backend trial (`Backend.GPU`) measured 8.6 tokens/s, below the 9.6 tok/s CPU baseline, so GPU is off (`tryGpu=false`). Frame timing (`dumpsys gfxinfo`, full flow): 3,359 frames, 100 janky (2.98%), p50/p90/p95/p99 7/17/20/23 ms; `AndroidRuntime:E` empty. Vision: no `.tflite` bundled, `CV_FALLBACK` (custom `ball_badge_int8.tflite` contract unpublished). The download URL returned HTTP 200, 1,597,922,856 bytes (HEAD only; the in-app download itself was not run on device).
 - Teacher model (release build, Demo Replay bounce to EXPLAIN): `Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm` (~1.4 GB on device), 9.6–10.0 tokens/s (two runs), process RSS ~2.1 GB (2127.6 MB), 0 crashes, real coach text shown (no "model file not installed" message). One run.
 
 ### Pendulum stress run — CPH2487 (debug build)
@@ -131,5 +132,5 @@ Measured 2026-12-20, 5 pendulum cycles in Demo Replay Mode: 5/5 cycles completed
 - HUD and `PrayogMetrics` logcat lines: `Debug.getNativeHeapAllocatedSize()`, `Runtime` heap, `/proc/self/status` VmRSS,
   `PowerManager.currentThermalStatus`, and vision FPS from the analyzer's frame counter between two samples.
 - Native + Dalvik heap miss memory the model runtime maps itself, so process RSS is reported next to them.
-- "OFFLINE 100%" is shown only when the app holds no `INTERNET` permission; airplane mode alone shows a weaker badge.
+- "OFFLINE 100%" is shown only when the app holds no `INTERNET` permission. Since the in-app AI-coach downloader was added the app declares `INTERNET`, so the HUD now shows the weaker airplane-mode-dependent badge (not re-checked on device after this change); labs, solvers and the template coach still run fully offline.
 - Delegate names are `NPU`, `GPU`, `CPU_XNNPACK`, `CV_FALLBACK`.

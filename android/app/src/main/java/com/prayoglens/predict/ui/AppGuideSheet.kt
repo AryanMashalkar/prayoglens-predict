@@ -42,6 +42,7 @@ fun AppGuideSheet(onDismiss: () -> Unit) {
                 "The on-device Qwen AI coach loads when the .litertlm file is present in files/models/. Otherwise the grounded template coach runs.",
                 style = MaterialTheme.typography.bodyMedium, color = LabColors.InkMuted,
             )
+            ModelDownloadCard()
             Text(
                 "Tip: turn Demo Replay Mode ON for instant sample runs, or OFF to use your live camera.",
                 style = MaterialTheme.typography.bodyLarge, color = LabColors.Ink, fontWeight = FontWeight.Bold,

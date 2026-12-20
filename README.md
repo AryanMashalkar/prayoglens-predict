@@ -90,7 +90,7 @@ estimates, not measurements.
 
 #### How to swap NCERT VLM weights
 
-No model ships in the app or the repository. To try one:
+No model ships in the app or the repository. **The offline Qwen AI coach installs in one tap:** open the in-app Guide (the `i` button) or the "model file not installed yet" banner and tap **Download** (~1.4 GB, Wi-Fi recommended, resumable, you can Cancel and Resume). `adb push` of a `.litertlm` into `files/models/` remains an optional power-user alternative. To try a reader model by hand:
 
 1. Get a multimodal `.litertlm` model you are licensed to use (a small Gemma-3n-class or other LiteRT-LM vision
    model) and put `vlm` in the file name, for example `ncert-vlm-q4.litertlm`. A text-only `.litertlm` without `vlm` in
@@ -166,7 +166,7 @@ measured on a phone yet.
 ## Limitations and guardrails
 
 - **Sunlight glare.** No vision model ships yet (`assets/models/ball_badge_int8.tflite` is specified but absent), so
-  live runs use the colour-and-shape CPU fallback (`CV_FALLBACK`). It looks for an orange or white ball and a white
+  live runs use the colour-and-shape CPU fallback (`CV_FALLBACK`). No neural vision model is bundled: `core-vision` expects a custom `models/ball_badge_int8.tflite` (post-NMS `[1,N,6]`, class 0 ball, class 1 badge) that is not published, so the HUD honestly reports `CV_FALLBACK`. It looks for an orange or white ball and a white
   badge; strong sunlight or glare that washes those colours out can lose the track. Not tested outdoors.
 - **Soft-carpet acoustics.** Carpet muffles bounce sounds. On the carpet fixture the detector hears only the first of
   four impacts, so timing-based restitution is unavailable and the solver uses the camera arcs instead (it says so on
@@ -202,7 +202,7 @@ measured on a phone yet.
   with NPU → GPU → XNNPACK delegates; today the model-free HSV + Kalman tracker does the work.
 - **Speech.** Android's built-in offline speech recognition and text-to-speech; no cloud speech service.
 - **Web sandbox.** Runs no model at all; the coach text is the grounded template.
-- **Network.** The Android app declares no `INTERNET` permission (its runtime permissions are only `CAMERA` and
+- **Network.** The Android app declares `INTERNET` and `ACCESS_NETWORK_STATE` only for the optional in-app AI-coach download; the code touches the network solely when you tap Download (`ui/ModelDownloadManager.kt`). Everything else, including Airplane Mode use, is offline. Runtime permissions are `CAMERA` and `RECORD_AUDIO`.
   `RECORD_AUDIO`), so it cannot send data anywhere. The web sandbox makes no requests after loading and ships a `default-src 'self'` Content-Security-Policy.
 - **How this was built.** Much of the code and documentation was written with the help of Claude Code (Anthropic),
   following a written set of project rules.

@@ -974,6 +974,7 @@ internal fun CoachingScreen(
         if (payload != null) {
             val reply = state.coachReply
             CoachBadge(reply?.badge ?: CoachMode.GROUNDED_TEMPLATE.badge, reply?.tokensPerSecond)
+            if (reply?.badge?.contains("model file not installed") == true) ModelDownloadCard()
             LanguageChips(state.language, onLanguage)
             Text(
                 GroundedDeterministicCoach.headline(state.language),

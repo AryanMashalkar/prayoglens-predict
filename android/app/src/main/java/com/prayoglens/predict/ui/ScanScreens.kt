@@ -440,6 +440,7 @@ private fun IntuitionCard(reply: CoachReply?, actions: ScanActions) {
         }
         Text(reply.text, style = MaterialTheme.typography.bodyLarge, color = LabColors.Ink, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         Text(reply.badge, style = MaterialTheme.typography.labelMedium, color = LabColors.InkMuted)
+        if (reply.badge.contains("model file not installed")) ModelDownloadCard()
         OutlinedButton(onClick = { actions.onSpeak(reply.text) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Read aloud") }
     }
 }

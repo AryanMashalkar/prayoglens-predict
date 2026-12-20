@@ -30,7 +30,12 @@ class LiteRtLmEngine(
     private val cacheDir: String?,
     private val maxNumTokens: Int = 2048,
     private val clockMs: () -> Long = System::currentTimeMillis,
+    private val tryGpu: Boolean = false, // GPU trial on CPH2487 gave 8.6 tok/s vs 9.6 on CPU, so off
 ) : SlmEngine {
+
+    /** "GPU" or "CPU": the backend that actually initialized (set by [load]). */
+    @Volatile var backendName: String = "CPU"
+        private set
 
     override val kind = CoachMode.ON_DEVICE_MODEL
     private val lock = Mutex()
@@ -46,15 +51,13 @@ class LiteRtLmEngine(
         withContext(Dispatchers.Default) {
             ExperimentalFlags.enableBenchmark = true // exact decode token counts and rates
             val t0 = clockMs()
-            val e = Engine(
-                EngineConfig(
-                    modelPath = modelFile.absolutePath,
-                    backend = Backend.CPU(),
-                    maxNumTokens = maxNumTokens,
-                    cacheDir = cacheDir,
-                ),
-            )
-            e.initialize()
+            fun build(b: Backend) = Engine(
+                EngineConfig(modelPath = modelFile.absolutePath, backend = b, maxNumTokens = maxNumTokens, cacheDir = cacheDir),
+            ).also { it.initialize() }
+            // GPU trial: any init failure falls back to CPU, the one backend every phone has.
+            val gpu = if (tryGpu) runCatching { build(Backend.GPU()) }.getOrNull() else null
+            backendName = if (gpu != null) "GPU" else "CPU"
+            val e = gpu ?: build(Backend.CPU())
             engine = e
             loadTimeMs = clockMs() - t0
         }
