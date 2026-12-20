@@ -102,7 +102,12 @@ class CompactLlmQuestionEngine(
             return ExtractionResult(null, tier, failure = "model error: ${e::class.simpleName}: ${e.message}", latencyMs = clockMs() - t0)
         }
         return when (val parsed = VlmJsonParser.parse(raw)) {
-            is VlmParseResult.Ok -> ExtractionResult(parsed.spec.copy(source = "compact-llm", questionText = ocr), tier, raw, parsed.warnings, latencyMs = clockMs() - t0)
+            is VlmParseResult.Ok -> {
+                // A small model can misname the topic (a braking car read as a pendulum); the rules read the stated words, so they win a disagreement.
+                val ruled = NcertTextExtractor.extract(ocr, request.ocrConfidence)
+                if (ruled != null && ruled.topic != parsed.spec.topic) ExtractionResult(ruled, ReaderTier.OCR_RULES, raw, parsed.warnings + "model topic ${parsed.spec.topic} overruled by rules (${ruled.topic})", latencyMs = clockMs() - t0)
+                else ExtractionResult(parsed.spec.copy(source = "compact-llm", questionText = ocr), tier, raw, parsed.warnings, latencyMs = clockMs() - t0)
+            }
             is VlmParseResult.Failed -> ExtractionResult(null, tier, raw, failure = parsed.reason, latencyMs = clockMs() - t0)
         }
     }

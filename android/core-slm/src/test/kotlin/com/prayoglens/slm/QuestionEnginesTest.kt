@@ -17,6 +17,14 @@ class QuestionEnginesTest {
     private val req = QuestionSolveRequest(ocrText = "A ball is thrown with a speed of 20 m/s at an angle of 45° above the horizontal. Find the range.")
 
     @Test
+    fun rulesOverrideAModelThatMisnamesTheTopic() = runBlocking {
+        val wrong = """{"topic":"SHM_PENDULUM","givens":[{"name":"t","value":4}],"unknowns":["T"],"diagramType":"PENDULUM","confidence":0.9}"""
+        val braking = QuestionSolveRequest(ocrText = "Q. A car moving at 20 m/s brakes uniformly to rest in 4 seconds. Find the acceleration and stopping distance.")
+        val r = CompactLlmQuestionEngine(ScriptedEngine(wrong)).extract(braking, null)
+        assertEquals(NcertTopic.KINEMATICS_1D, r.spec!!.topic)
+    }
+
+    @Test
     fun compactLlmParsesItsJsonIntoASpec() = runBlocking {
         val fake = ScriptedEngine(goodJson)
         val r = CompactLlmQuestionEngine(fake).extract(req, null)

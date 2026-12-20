@@ -115,10 +115,11 @@ Frame timing is from `dumpsys gfxinfo` (UI thread, Demo Replay is mostly Compose
 
 Measured 2026-12-20, USB-attached, 1 device, 1 run each.
 
-- Release APK (`app-release.apk`, signed, `apksigner verify` passed): 129.6 MB (135,917,600 bytes), SHA-256 `00f82b005172a2bbed98fc1796b444a5b1052ac93298dd5092f53ef4629cbaac`.
+- Release APK (`app-release.apk`, signed, `apksigner verify` passed): 129.6 MB (135,917,600 bytes), SHA-256 `74b2167b557608abdab87b03dd92f4a24fa6d4aa7e96ba807788472d0f269fc0`.
 - Release cold start (`am start -W`, after `force-stop`): TotalTime 539 ms, WaitTime 555 ms. `AndroidRuntime:E` empty after launch (0 crashes).
 - Stress test: 10 bounce cycles, 0 crashes, 0 OOMs, 0 LMK kills. **Debug build — stress hooks require a debuggable APK**; release was not stress-tested.
 - Janky frames in that debug run were 916 of 963 (95.12%), p50/p90/p99 18/23/77 ms. This is a debug build on Compose replay screens, not the live camera; no release-build jank was measured.
+- Teacher model (release build, Demo Replay bounce to EXPLAIN): `Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm` (~1.4 GB on device), 10.0 tokens/s, process RSS ~2.1 GB (2127.6 MB), 0 crashes, real coach text shown (no "model file not installed" message). One run.
 
 ### Pendulum stress run — CPH2487 (debug build)
 

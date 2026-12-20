@@ -13,6 +13,20 @@ import kotlin.math.max
 class NcertExtractorTest {
     private val solver = NcertSolver()
 
+    @Test
+    fun brakingToRestFindsDecelerationAndStoppingDistance() {
+        val text = "Q. A car moving at 20 m/s brakes uniformly to rest in 4 seconds. Find the acceleration and stopping distance."
+        for (t in listOf(text, text.replace(". Find", ".\nFind"))) {
+            val spec = NcertTextExtractor.extract(t)
+            assertNotNull(spec, "nothing extracted: $t")
+            val out = solver.solve(spec!!)
+            assertTrue(out is NcertSolveOutcome.Solved, "$out (givens ${spec.givens}, unknowns ${spec.unknowns})")
+            out as NcertSolveOutcome.Solved
+            assertEquals(-5.0, out.solution.answer("a")!!, 0.01)
+            assertEquals(40.0, out.solution.answer("s")!!, 0.01)
+        }
+    }
+
     @TestFactory
     fun theRuleReaderTurnsCorpusTextIntoTheSameAnswersAsTheClosedForm(): List<DynamicTest> =
         NcertCorpus.cases.filter { it.extractable }.map { c ->
