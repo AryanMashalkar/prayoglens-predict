@@ -91,7 +91,7 @@ class Stage {
       this.line(ax, ay, bx, by, c, w);
     }
   }
-  measure(s: string, size = 16) { return s.length * size * 0.6; }
+  measure(s: string, size = 18) { return s.length * size * 0.6; }
 
   arrow(x1: number, y1: number, x2: number, y2: number, c: string, label: string | null = null, w = 3.2, lx = 0, ly = 0, dash = false) {
     const dx = x2 - x1, dy = y2 - y1;
@@ -108,7 +108,7 @@ class Stage {
     }
   }
 
-  text(s: string, cx: number, cy: number, c = INK, size = 16, pill = true) {
+  text(s: string, cx: number, cy: number, c = INK, size = 18, pill = true) {
     const tw = this.measure(s, size);
     const hh = size + 6;
     const x = clamp(cx - tw / 2, 5, Math.max(5, VW - tw - 9));
@@ -217,7 +217,7 @@ class Stage {
     this.bracket(cx - 130, h0, cx - 130, bottom, lab("h", hm, "m"), -4);
     if (!up) this.line(cx - 130, top, cx - r - 6, top, CD, 1.8, 0.6, true);
     this.text(lab("t", tTot !== undefined ? tTot * p : undefined, "s"), 70, 28);
-    this.text("a_y = -g (only mg acts)", 470, 28, CF, 14);
+    this.text("a_y = -g (only mg acts)", 470, 28, CF, 16);
   }
 
   // ---- 2. projectile
@@ -226,7 +226,7 @@ class Stage {
     const thd = th ?? 45;
     const thr = rad(clamp(thd, 15, 75));
     const rPx = Math.min(400, (130 * 4) / Math.tan(thr));
-    const hPx = (rPx * Math.tan(thr)) / 4;
+    const hPx = Math.min(200, ((rPx * Math.tan(thr)) / 4) * 2); // vertical exaggeration so arc fills ~2/3 of card
     const x0 = 96, baseY = 236, gy = 262;
     this.ground(gy);
     const launch = seg(p, 0, 0.12);
@@ -266,7 +266,7 @@ class Stage {
     if (tau >= 0.5) { const ax = x0 + rPx / 2; this.bracket(ax, baseY, ax, baseY - hPx, lab("H", hh, "m"), 34); }
     if (tau > 0) this.bracket(x0, 280, bx, 280, tau >= 0.99 ? lab("R", rr, "m") : "R");
     this.text(tau >= 0.99 ? lab("T (flight)", tf, "s") : lab("t", tf === undefined ? undefined : tf * tau, "s"), 500, 28);
-    this.text("In flight only mg acts: a_y = -g", 440, 52, CF, 14);
+    this.text("In flight only mg acts: a_y = -g", 440, 52, CF, 16);
   }
 
   // ---- 3. kinematics 1D
@@ -302,7 +302,7 @@ class Stage {
     this.arrow(fx, 219, fx + dirA * 54, 219, CF, "F_net = ma");
     this.bracket(x0, 266, x, 266, lab("s", this.numeric ? dist : undefined, "m"));
     this.text(lab("t", this.numeric ? tNow : undefined, "s"), 520, 28);
-    this.text(aa < 0 ? "braking: a opposes v" : "speeding up: a along v", 230, 28, CA, 14);
+    this.text(aa < 0 ? "braking: a opposes v" : "speeding up: a along v", 230, 28, CA, 16);
   }
 
   // ---- 4. pendulum
@@ -375,7 +375,7 @@ class Stage {
       this.els.push(<rect key={`g${name}`} x={bx} y={base - hMax} width={48} height={hMax} fill="none" stroke={INK} strokeOpacity={0.35} strokeWidth={1.8} />);
       this.rect(bx, base - hMax * f, 48, hMax * f, col, 0, INK, 2.4);
       this.text(name, bx + 24, base + 16);
-      if (this.numeric && e !== undefined) this.text(`${fmt(e * f)} J`, bx + 24, base - hMax - 12, INK, 14);
+      if (this.numeric && e !== undefined) this.text(`${fmt(e * f)} J`, bx + 24, base - hMax - 12, INK, 16);
     }
     this.text(lab("E", e, "J"), 500, 28);
     const w = this.d("W") ?? fd;
@@ -467,8 +467,8 @@ class Stage {
     this.bracket(pole, 286, xi, 286, lab("v", this.d("v") ?? (this.numeric ? v : undefined)));
     this.bracket(pole, 250, pole + f * sc, 250, lab("f", f0));
     this.text(lab("m", this.numeric ? mag : undefined), 80, 28);
-    this.text(real ? `real, ${mag < 0 ? "inverted" : "erect"}` : "virtual, erect", 230, 28, CD, 14);
-    this.text(lens ? "1/v - 1/u = 1/f" : "1/v + 1/u = 1/f", 470, 28, CD, 14);
+    this.text(real ? `real, ${mag < 0 ? "inverted" : "erect"}` : "virtual, erect", 230, 28, CD, 16);
+    this.text(lens ? "1/v - 1/u = 1/f" : "1/v + 1/u = 1/f", 470, 28, CD, 16);
   }
 
   // ---- 9. vectors
@@ -504,11 +504,11 @@ class Stage {
         const alpha = deg(Math.atan2(ry, rx));
         this.arc(X(0), Y(0), 62, -alpha, alpha, CD, 2.4);
         this.text(lab("α", this.d("alpha"), "°"), X(0) + 92, Y(0) - 12, CD);
-        this.text("R_x", X(rx), Y(0) + 18, CD, 14);
-        this.text("R_y", X(0) - 24, Y(ry), CD, 14);
+        this.text("R_x", X(rx), Y(0) + 18, CD, 16);
+        this.text("R_y", X(0) - 24, Y(ry), CD, 16);
       }
     }
-    this.text("R² = A² + B² + 2AB cosθ", 480, 60, INK, 14);
+    this.text("R² = A² + B² + 2AB cosθ", 480, 60, INK, 16);
     this.text("tan α = B sinθ / (A + B cosθ)", 480, 86, INK, 13);
   }
 }

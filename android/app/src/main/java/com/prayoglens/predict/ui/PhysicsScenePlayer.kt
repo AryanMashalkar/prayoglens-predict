@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -143,7 +144,7 @@ fun PhysicsScenePlayer(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.fillMaxWidth().clipCard(fill = LabColors.Paper)) {
             Canvas(
-                Modifier.fillMaxWidth().height(250.dp).semantics {
+                Modifier.fillMaxWidth().aspectRatio(VW / VH).semantics {
                     contentDescription = "Animated physics diagram: ${topic.title}. Use play, replay or the slider."
                 },
             ) {
@@ -246,9 +247,9 @@ private class Stage(
         }
     }
 
-    fun measure(s: String, size: Float = 16f): Float { paint.textSize = size * k; return paint.measureText(s) / k }
+    fun measure(s: String, size: Float = 18f): Float { paint.textSize = size * k; return paint.measureText(s) / k }
 
-    fun text(s: String, cx: Float, cy: Float, c: Color = ink, size: Float = 16f, pill: Boolean = true) {
+    fun text(s: String, cx: Float, cy: Float, c: Color = ink, size: Float = 18f, pill: Boolean = true) {
         paint.textSize = size * k
         paint.color = c.toArgb()
         val tw = paint.measureText(s) / k
@@ -363,7 +364,7 @@ private class Stage(
         if (!up) dashedLevel(cx - 130, top, cx - r - 6)
         val tNow = tTot?.let { it * p }
         text(lab("t", tNow, "s"), 70f, 28f, ink)
-        text("a_y = -g (only mg acts)", 470f, 28f, CF, 14f)
+        text("a_y = -g (only mg acts)", 470f, 28f, CF, 16f)
     }
 
     private fun dashedLevel(x1: Float, y: Float, x2: Float) = line(x1, y, x2, y, CD, 1.8f, 0.6f, dash = true)
@@ -374,7 +375,7 @@ private class Stage(
         val thd = th ?: 45.0
         val thr = Math.toRadians(thd.coerceIn(15.0, 75.0))
         val rPx = min(400f, (130f * 4f / tan(thr)).toFloat())
-        val hPx = rPx * tan(thr).toFloat() / 4f
+        val hPx = min(200f, rPx * tan(thr).toFloat() / 4f * 2f) // vertical exaggeration so arc fills ~2/3 of card
         val x0 = 96f; val baseY = 236f; val gy = 262f
         ground(gy)
         val launch = seg(p, 0f, 0.12f)
@@ -424,7 +425,7 @@ private class Stage(
         if (tau > 0f) bracket(x0, 280f, bx, 280f, if (tau >= 0.99f) lab("R", rr, "m") else "R", ly = 0f)
         val tNow = tf?.let { it * tau }
         text(if (tau >= 0.99f) lab("T (flight)", tf, "s") else lab("t", tNow, "s"), 500f, 28f, ink)
-        text("In flight only mg acts: a_y = -g", 440f, 52f, CF, 14f)
+        text("In flight only mg acts: a_y = -g", 440f, 52f, CF, 16f)
     }
 
     // ---------------------------------------------------------------- 3. kinematics 1D
@@ -465,7 +466,7 @@ private class Stage(
         arrow(fx, 219f, fx + dirA * 54f, 219f, CF, "F_net = ma")
         bracket(x0, 266f, x, 266f, lab("s", if (numeric) dist else null, "m"))
         text(lab("t", if (numeric) tNow else null, "s"), 520f, 28f, ink)
-        text(if (aa < 0) "braking: a opposes v" else "speeding up: a along v", 230f, 28f, CA, 14f)
+        text(if (aa < 0) "braking: a opposes v" else "speeding up: a along v", 230f, 28f, CA, 16f)
     }
 
     // ---------------------------------------------------------------- 4. pendulum
@@ -549,7 +550,7 @@ private class Stage(
             ds.drawRect(col, o(bx, base - hMax * f), Size(48f * k, hMax * f * k))
             ds.drawRect(ink, o(bx, base - hMax * f), Size(48f * k, hMax * f * k), style = Stroke(2.4f * k))
             text(name, bx + 24f, base + 16f, ink)
-            if (numeric && v != null) text("${fmt(v)} J", bx + 24f, base - hMax - 12f, ink, 14f)
+            if (numeric && v != null) text("${fmt(v)} J", bx + 24f, base - hMax - 12f, ink, 16f)
         }
         text(lab("E", e, "J"), 500f, 28f, ink)
         val w = d("W") ?: fd
@@ -681,8 +682,8 @@ private class Stage(
         bracket(pole, 286f, xi, 286f, lab("v", d("v") ?: if (numeric) v else null, ""))
         bracket(pole, 250f, pole + (f * sc).toFloat(), 250f, lab("f", f0, ""), ly = 0f)
         text(lab("m", if (numeric) mag else null), 80f, 28f, ink)
-        text(if (real) "real, ${if (mag < 0) "inverted" else "erect"}" else "virtual, erect", 230f, 28f, CD, 14f)
-        text(if (lens) "1/v - 1/u = 1/f" else "1/v + 1/u = 1/f", 470f, 28f, CD, 14f)
+        text(if (real) "real, ${if (mag < 0) "inverted" else "erect"}" else "virtual, erect", 230f, 28f, CD, 16f)
+        text(if (lens) "1/v - 1/u = 1/f" else "1/v + 1/u = 1/f", 470f, 28f, CD, 16f)
     }
 
     private fun unit(x: Float, y: Float): Pair<Float, Float> { val l = max(1e-3f, hypot(x, y)); return x / l to y / l }
@@ -725,11 +726,11 @@ private class Stage(
                 val alpha = Math.toDegrees(atan2(ry, rx))
                 arc(px(0.0), py(0.0), 62f, -alpha.toFloat(), alpha.toFloat(), CD, 2.4f)
                 text(lab("α", d("alpha"), "°"), px(0.0) + 92f, py(0.0) - 12f, CD)
-                text("R_x", px(rx), py(0.0) + 18f, CD, 14f)
-                text("R_y", px(0.0) - 24f, py(ry), CD, 14f)
+                text("R_x", px(rx), py(0.0) + 18f, CD, 16f)
+                text("R_y", px(0.0) - 24f, py(ry), CD, 16f)
             }
         }
-        text("R² = A² + B² + 2AB cosθ", 480f, 60f, ink, 14f)
+        text("R² = A² + B² + 2AB cosθ", 480f, 60f, ink, 16f)
         text("tan α = B sinθ / (A + B cosθ)", 480f, 86f, ink, 13f)
     }
 }
