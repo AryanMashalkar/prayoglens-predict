@@ -144,7 +144,17 @@ function Shell() {
           </h1>
           <p className="tagline">Predict it. Watch nature. Explain the gap.</p>
         </div>
-        <nav aria-label="Sections">
+        <nav
+          aria-label="Sections"
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            const links = Array.from(e.currentTarget.querySelectorAll<HTMLAnchorElement>("a.navlink"));
+            const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+            if (i < 0) return;
+            e.preventDefault();
+            links[(i + (e.key === "ArrowRight" ? 1 : links.length - 1)) % links.length]!.focus();
+          }}
+        >
           {ROUTES.map((r) => (
             <a key={r.id} href={hrefFor(r.path)} aria-current={route.id === r.id ? "page" : undefined} className="navlink">
               {r.label}
@@ -210,6 +220,11 @@ function Shell() {
           <li><strong>Learn by Concept.</strong> Formulas, intuition and a sample question for 9 topics (Syllabus tab).</li>
         </ul>
         <p>Runs 100% offline in your browser: 2 labs and 9 deterministic solvers, nothing sent anywhere. The on-device Qwen AI coach exists only in the Android app, where it loads when the .litertlm file is present in files/models/; otherwise a grounded template coach runs.</p>
+        <p>
+          Android only: live camera tracking, phone-level (IMU) leveling, photo OCR and the 1.5 GB on-device Qwen coach are in the{" "}
+          <a href="https://github.com/AryanMashalkar/prayoglens-predict/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Android APK</a>.
+          This web app runs the recorded labs, stereo audio, 9 deterministic solvers, the syllabus and animated diagrams on any device.
+        </p>
         <p><strong>Tip:</strong> in the Android app, turn Demo Replay Mode ON for instant sample runs, or OFF to use the live camera.</p>
         <form method="dialog" className="row">
           <button className="btn primary" autoFocus>

@@ -24,6 +24,20 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  // HTML: network first so a new deploy shows up on the next load; the cache is only the offline fallback.
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put("./", copy));
+          return res;
+        })
+        .catch(() => caches.match("./")),
+    );
+    return;
+  }
+  // Hashed assets and everything else: cache first.
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(
       (hit) =>

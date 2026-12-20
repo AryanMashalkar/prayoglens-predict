@@ -11,7 +11,8 @@ body {
   overflow-wrap: anywhere;
 }
 
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 6px #fff; }
+button, a, input, select, textarea, summary, [role="tab"], [role="radio"] { touch-action: manipulation; }
 main:focus { outline: none; }
 
 .skip {
@@ -66,7 +67,7 @@ main { padding: var(--space-3) var(--space-5) var(--space-6); max-width: var(--p
 
 .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
 @media (max-width: 1100px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .flow > :last-child { grid-column: 1 / -1; } }
-@media (max-width: 720px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 768px) { .flow { grid-template-columns: minmax(0, 1fr); } .flow > :last-child { grid-column: auto; } }
 
 .card {
   background: var(--card); border: var(--border-strong); border-radius: var(--radius-lg); padding: 14px var(--space-4);
@@ -289,3 +290,31 @@ kbd { font-family: var(--font-mono); background: var(--paper); border: var(--bor
 .syl-pill { padding: 1px var(--space-2); font-size: 0.75rem; font-weight: 700; background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius-pill); }
 .guide-btn { width: 44px; height: 44px; font: italic 700 1.25rem Georgia, serif; color: var(--ink); background: var(--paper); border: var(--border); border-radius: 50%; cursor: pointer; }
 .guide-list { padding-left: var(--space-5); }
+
+/* Small screens: nothing overflows sideways, tap targets stay >= 44px, drawings scale. */
+@media (max-width: 768px) {
+  .top { gap: var(--space-2); }
+  .btn, .pill, .seg, .navlink, .guide-btn, input, select, textarea { min-height: 44px; }
+  main svg, main canvas, main img { max-width: 100%; height: auto; }
+  html, body { overflow-x: hidden; }
+}
+/* Tablets */
+@media (min-width: 769px) and (max-width: 1100px) {
+  main { padding-left: var(--space-5); padding-right: var(--space-5); }
+}
+/* TV and large monitors: bigger type, wider page, overscan-safe outer padding. */
+@media (min-width: 1600px) {
+  html { font-size: 1.125rem; }
+  :root { --page-max: 1680px; }
+  body { padding: 0 2.5rem; }
+}
+@media (min-width: 2400px) { html { font-size: 1.25rem; } }
+
+/* Print / Save PDF: a clean lab report. */
+@media print {
+  .top, nav, .skip, .toasts, dialog, .guide-btn, .foot, button, .btn, .pill, .seg, input[type="range"], textarea, .chip { display: none !important; }
+  body { background: #fff; padding: 0; }
+  main { max-width: none; padding: 0; min-height: 0; }
+  .card, .question { box-shadow: none !important; break-inside: avoid; }
+  .view { animation: none; }
+}

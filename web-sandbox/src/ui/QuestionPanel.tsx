@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { VoiceButton } from "./VoiceButton";
 import { EXPERIMENT_TYPES, type ExperimentType } from "../contracts";
 import { isRecord, readStored, writeStored, type Validator } from "../lib/storage";
 import { useToast } from "./Toast";
@@ -514,7 +515,7 @@ export function QuestionPanel() {
       </h2>
       <p className="hint">
         Type or paste a ball-bounce, pendulum, or NCERT Class 9–12 physics problem. You get a labelled diagram, a simulation, the worked answer and the intuition
-        behind it. Everything runs in your browser; nothing is sent anywhere.
+        behind it. Everything runs in your browser; nothing is sent anywhere. The optional Voice button uses your browser's own speech service, which may send audio to the browser vendor.
       </p>
       <label htmlFor="question-text" className="field-label">
         Question
@@ -532,6 +533,12 @@ export function QuestionPanel() {
         <button type="button" className="btn primary" onClick={() => read(text)} disabled={text.trim() === ""}>
           Read question
         </button>
+        <VoiceButton onText={(t) => setText((prev) => (prev.trim() === "" ? t : prev.trim() + " " + t).slice(0, 2000))} />
+        {(ncert?.kind === "solved" || solution !== null) && (
+          <button type="button" className="btn secondary" onClick={() => window.print()}>
+            Save PDF
+          </button>
+        )}
         {text !== "" || parsed !== null ? (
           <button type="button" className="btn secondary" onClick={clear}>
             Clear

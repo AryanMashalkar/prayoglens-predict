@@ -132,6 +132,9 @@ function Explanation({ analysis, whatIfs, activeWhatIf, onWhatIf, onBack, onDown
         <button type="button" className="btn primary" onClick={onDownload}>
           Download Lab Card (offline HTML)
         </button>
+        <button type="button" className="btn secondary" onClick={() => window.print()}>
+          Save PDF
+        </button>
       </div>
       <p className="hint small">
         Every number above comes from the deterministic solver's JSON. The coach text is a grounded template: no AI model runs in
