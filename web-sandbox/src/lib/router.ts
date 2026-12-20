@@ -5,6 +5,7 @@ export const ROUTES = [
   { id: "lab", path: "/", label: "Lab", title: "Lab" },
   { id: "question", path: "/question", label: "Solve a question", title: "Solve a question" },
   { id: "benchmarks", path: "/benchmarks", label: "Benchmarks", title: "Benchmarks" },
+  { id: "syllabus", path: "/syllabus", label: "Syllabus", title: "Syllabus" },
 ] as const;
 
 export type RouteId = (typeof ROUTES)[number]["id"] | "notfound";

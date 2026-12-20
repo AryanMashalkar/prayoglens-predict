@@ -146,6 +146,8 @@ fun SessionApp(vm: SessionViewModel) {
     val hudVisible by vm.monitor.hudVisible.collectAsStateWithLifecycle()
     val hudMetrics by vm.monitor.metrics.collectAsStateWithLifecycle()
     val scanState by vm.scan.state.collectAsStateWithLifecycle()
+    // Syllabus overlay: null = closed; otherwise the request says which lesson to open (null topic = the index).
+    var syllabus by remember { mutableStateOf<SyllabusRequest?>(null) }
     LaunchedEffect(horizon.rollDeg) { vm.updateRoll(horizon.rollDeg) }
 
     // Horizon at the moment vision was released: keeps the frozen-frame overlay gravity-aligned.
@@ -187,6 +189,18 @@ fun SessionApp(vm: SessionViewModel) {
                     }
                 },
         ) {
+            syllabus?.let { req ->
+                SyllabusOverlay(
+                    startTopic = req.topic,
+                    onClose = { syllabus = null },
+                    onTrySample = { q -> syllabus = null; vm.openScan(); vm.scan.submitText(q) },
+                    onOpenLab = { lab ->
+                        syllabus = null
+                        vm.closeScan()
+                        c.selectExperiment(if (lab == LinkedLab.PENDULUM) ExperimentType.DAMPED_PENDULUM else ExperimentType.BALL_BOUNCE)
+                    },
+                )
+            }
             if (live && state.phase in CAMERA_PHASES) {
                 CameraBackdrop(vm.camera, Modifier.fillMaxSize())
                 // A wash of the step colour keeps ink text readable over the live preview.
@@ -214,6 +228,7 @@ fun SessionApp(vm: SessionViewModel) {
                             onScanAnother = vm.scan::open,
                             onTryInLab = { type -> vm.closeScan(); c.selectExperiment(type) },
                             onSpeak = vm::speakText,
+                            onLearn = { syllabus = SyllabusRequest(it) },
                         ),
                         narrator = vm.captionNarrator,
                         onPacing = vm.scanMetrics::onAnimationPacing,
@@ -229,7 +244,7 @@ fun SessionApp(vm: SessionViewModel) {
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when (state.phase) {
-                        SessionPhase.IDLE -> HomeScreen(state, c, onScan = vm::openScan)
+                        SessionPhase.IDLE -> HomeScreen(state, c, onScan = vm::openScan, onSyllabus = { syllabus = SyllabusRequest(null) })
                         SessionPhase.CALIBRATING -> CalibrateScreen(state, horizon, stabilizer.mode, c, visionStatus, onUseGuide = {
                             val g = FrameGeometry.guide(rootSize.width.toFloat(), rootSize.height.toFloat(), state.experimentType == ExperimentType.BALL_BOUNCE)
                             val img = visionStatus
@@ -335,7 +350,7 @@ internal fun PhaseHeader(phase: SessionPhase) {
 // ------------------------------------------------------------------ IDLE
 
 @Composable
-internal fun HomeScreen(state: SessionUiState, c: SessionController, onScan: () -> Unit = {}) {
+internal fun HomeScreen(state: SessionUiState, c: SessionController, onScan: () -> Unit = {}, onSyllabus: () -> Unit = {}) {
     val context = LocalContext.current
     var permissionNote by remember { mutableStateOf<String?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
@@ -374,6 +389,7 @@ internal fun HomeScreen(state: SessionUiState, c: SessionController, onScan: () 
         }
 
         ScanEntryCard(onScan)
+        SyllabusEntryCard(onSyllabus)
 
         Row(
             modifier = Modifier
@@ -1083,5 +1099,28 @@ private fun LiveCalibrateCard(
             if (!locked) Text("Uses guide size as scale estimate.", style = MaterialTheme.typography.bodyMedium, color = LabColors.InkMuted)
             SecondaryButton("Back to start", onClick = c::abort)
         }
+    }
+}
+
+/** Which syllabus lesson to open; a null [topic] opens the index. */
+internal data class SyllabusRequest(val topic: com.prayoglens.ncert.NcertTopic?)
+
+/** Home entry for the offline syllabus. */
+@Composable
+private fun SyllabusEntryCard(onOpen: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 72.dp)
+            .clipCard(highlight = true, fill = LabColors.Yellow)
+            .clickable(role = Role.Button, onClickLabel = "Browse the syllabus", onClick = onOpen)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("BROWSE SYLLABUS", style = MaterialTheme.typography.titleMedium, color = LabColors.Ink, modifier = Modifier.semantics { contentDescription = "Browse syllabus" })
+            Text("Nine offline topics: formulas, intuition and a sample question for each.", style = MaterialTheme.typography.bodyMedium, color = LabColors.InkMuted)
+        }
+        Text("→", style = MaterialTheme.typography.headlineMedium, color = LabColors.Ink, modifier = Modifier.padding(start = 8.dp).clearAndSetSemantics {})
     }
 }

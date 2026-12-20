@@ -83,6 +83,7 @@ data class ScanActions(
     val onScanAnother: () -> Unit,
     val onTryInLab: (ExperimentType) -> Unit,
     val onSpeak: (String) -> Unit,
+    val onLearn: (com.prayoglens.ncert.NcertTopic) -> Unit = {},
 )
 
 /** Hosts the scan flow inside the app: permission, system camera, photo picker, back handling. */

@@ -24,6 +24,8 @@ import { extract } from "../ncert/extract";
 import { solveThroughBridge } from "../ncert/bridge";
 import type { BridgeResult } from "../ncert/types";
 import { NcertPanel } from "./NcertPanel";
+import { SYLLABUS } from "../ncert/syllabus";
+import { lessonHref } from "./SyllabusPanel";
 import { curveAt, drawAxes, drawCurve, drawPlayhead, frameFor, prepareCanvas } from "./draw";
 import { FLOOR, IDEAL, INK, INK_MUTED, NATURE, PREDICTION } from "./theme";
 
@@ -476,6 +478,16 @@ export function QuestionPanel() {
     if (q.status === "UNREADABLE" || q.status === "UNSUPPORTED") toast("I could not solve that one. See the note below the question.", "info");
   };
 
+  // "Try sample question" from the syllabus arrives as #/question?q=...: fill it in and solve it once.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("q");
+    if (q !== null && q.trim() !== "") {
+      setText(q);
+      read(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const clear = () => {
     setNcert(null);
     setText("");
@@ -545,6 +557,9 @@ export function QuestionPanel() {
         <p className="status" role="status">{ncert.message}</p>
       )}
       {ncert !== null && ncert.kind === "solved" && <NcertPanel solution={ncert.solution} scene={ncert.scene} />}
+      {ncert !== null && ncert.kind === "solved" && (
+        <p><a className="btn primary" href={lessonHref(ncert.solution.topic)}>Learn: {SYLLABUS[ncert.solution.topic].title} →</a></p>
+      )}
 
       {parsed !== null && (
         <div aria-live="polite">

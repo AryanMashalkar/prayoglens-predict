@@ -264,3 +264,11 @@ kbd { font-family: var(--font-mono); background: var(--paper); border: var(--bor
   .view, .toast, .dialog, .dialog::backdrop, .boot-bar::after, .skeleton { animation: none; }
   .navlink, .btn, .pill, .seg, .chip { transition: none; }
 }
+
+/* Syllabus */
+.syl-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.syl-item a { display: grid; gap: .25rem; padding: .9rem 1rem; border: 3px solid #111; border-radius: 14px; background: #fff7e0; color: inherit; text-decoration: none; box-shadow: 4px 4px 0 #111; }
+.syl-item a:hover, .syl-item a:focus-visible { background: #ffd60a; }
+.syl-formulas { list-style: none; padding: 0; display: grid; gap: .4rem; }
+.syl-formulas code { font-size: 1.1rem; }
+.syl-mistake { border: 3px solid #111; border-radius: 12px; background: #ffe3d6; padding: .75rem 1rem; }

@@ -12,6 +12,7 @@ import { NotFound } from "./ui/NotFound";
 import { ObservePanel } from "./ui/ObservePanel";
 import { PredictPanel } from "./ui/PredictPanel";
 import { QuestionPanel } from "./ui/QuestionPanel";
+import { SyllabusPanel } from "./ui/SyllabusPanel";
 import { ToastProvider, useToast } from "./ui/Toast";
 
 /** Pendulum recordings are 10 s long; they play at 2× so the whole flow stays short. */
@@ -19,7 +20,7 @@ const SPEED: Record<ExperimentType, number> = { BALL_BOUNCE: 1, DAMPED_PENDULUM:
 
 const SHORTCUTS: { keys: string; does: string }[] = [
   { keys: "R", does: "Run the experiment (on the Lab page)" },
-  { keys: "1 · 2 · 3", does: "Go to Lab · Solve a question · Benchmarks" },
+  { keys: "1 · 2 · 3 · 4", does: "Go to Lab · Solve a question · Benchmarks · Syllabus" },
   { keys: "?", does: "Show this list" },
   { keys: "Esc", does: "Close a dialog" },
 ];
@@ -155,6 +156,8 @@ function Shell() {
           <div className="view" key={route.path}>
             {route.id === "benchmarks" ? (
               <BenchmarksPage />
+            ) : route.id === "syllabus" ? (
+              <SyllabusPanel />
             ) : route.id === "question" ? (
               <QuestionPanel />
             ) : route.id === "notfound" ? (
