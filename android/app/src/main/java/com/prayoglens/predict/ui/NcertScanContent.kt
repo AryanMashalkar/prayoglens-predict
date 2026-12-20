@@ -100,7 +100,9 @@ internal fun NcertSolvedContent(
             s.assumptions.forEach { Text("• $it", style = MaterialTheme.typography.bodyLarge, color = LabColors.Ink) }
         }
     }
-    PrimaryButton("Learn: ${SyllabusCatalog.lesson(s.topic).title} →") { actions.onLearn(s.topic) }
+    NcertSectionTitle("Physics diagram")
+    PhysicsScenePlayer(s.topic, s, autoPlay = animate)
+    PrimaryButton("Learn:${SyllabusCatalog.lesson(s.topic).title} →") { actions.onLearn(s.topic) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = actions.onBack, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Edit question") }
         OutlinedButton(onClick = actions.onScanAnother, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text("New question") }

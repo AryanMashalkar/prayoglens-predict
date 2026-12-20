@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { LEVEL_LABEL, SYLLABUS, SYLLABUS_ORDER, type Lesson, type SyllabusLevel } from "../ncert/syllabus";
 import type { NcertTopic } from "../ncert/types";
+import { PhysicsScenePlayer } from "./PhysicsScenePlayer";
 import { TopicIllustration } from "./TopicIllustration";
 
 type Filter = "ALL" | SyllabusLevel;
@@ -27,7 +28,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
       <p>
         <a className="btn secondary" href="#/syllabus">← All topics</a>
       </p>
-      <div className="syl-hero"><TopicIllustration topic={lesson.id} size={132} /></div>
+      <PhysicsScenePlayer topic={lesson.id} />
       <h2 id="lesson-title">{lesson.title}</h2>
       <p className="hint">
         {lesson.chapter} · <strong>{LEVEL_LABEL[lesson.level]}</strong> · {lesson.examNote}

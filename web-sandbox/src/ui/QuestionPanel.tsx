@@ -24,6 +24,7 @@ import { extract } from "../ncert/extract";
 import { solveThroughBridge } from "../ncert/bridge";
 import type { BridgeResult } from "../ncert/types";
 import { NcertPanel } from "./NcertPanel";
+import { PhysicsScenePlayer } from "./PhysicsScenePlayer";
 import { SYLLABUS } from "../ncert/syllabus";
 import { lessonHref } from "./SyllabusPanel";
 import { curveAt, drawAxes, drawCurve, drawPlayhead, frameFor, prepareCanvas } from "./draw";
@@ -557,6 +558,7 @@ export function QuestionPanel() {
         <p className="status" role="status">{ncert.message}</p>
       )}
       {ncert !== null && ncert.kind === "solved" && <NcertPanel solution={ncert.solution} scene={ncert.scene} />}
+      {ncert !== null && ncert.kind === "solved" && <PhysicsScenePlayer topic={ncert.solution.topic} solution={ncert.solution} />}
       {ncert !== null && ncert.kind === "solved" && (
         <p><a className="btn primary" href={lessonHref(ncert.solution.topic)}>Learn: {SYLLABUS[ncert.solution.topic].title} →</a></p>
       )}

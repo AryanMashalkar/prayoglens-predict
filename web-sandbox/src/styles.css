@@ -278,6 +278,14 @@ kbd { font-family: var(--font-mono); background: var(--paper); border: var(--bor
 .syl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-3); padding: 0; list-style: none; }
 .syl-item a { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); height: 100%; padding: var(--space-3); text-align: center; background: var(--sun); border: var(--border); border-radius: var(--radius-lg); color: var(--ink); text-decoration: none; }
 .syl-hero { display: flex; justify-content: center; padding: var(--space-3); background: var(--sun); border: var(--border); border-radius: var(--radius-lg); }
+.phys-player { display: grid; gap: var(--space-2); margin: var(--space-3) 0; }
+.phys-player svg { width: 100%; height: auto; background: var(--paper); border: var(--border); border-radius: var(--radius-lg); }
+.phys-controls { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.phys-controls input[type="range"] { flex: 1 1 160px; min-width: 120px; }
+.phys-legend, .phys-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; margin: 0; padding: 0; font-size: var(--text-sm, 0.875rem); }
+.phys-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+.phys-chips li { border: 1.5px solid var(--ink); border-radius: 8px; padding: 2px 8px; background: var(--paper); }
+.phys-values-title { margin: 0; font-weight: 700; }
 .syl-pill { padding: 1px var(--space-2); font-size: 0.75rem; font-weight: 700; background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius-pill); }
 .guide-btn { width: 44px; height: 44px; font: italic 700 1.25rem Georgia, serif; color: var(--ink); background: var(--paper); border: var(--border); border-radius: 50%; cursor: pointer; }
 .guide-list { padding-left: var(--space-5); }

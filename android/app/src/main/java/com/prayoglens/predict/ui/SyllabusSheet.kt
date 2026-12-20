@@ -90,10 +90,10 @@ fun SyllabusOverlay(
                     if (openedFromIndex) {
                         OutlinedButton(onClick = { topic = null }, modifier = Modifier.heightIn(min = 48.dp)) { Text("← All topics") }
                     }
-                    Box(Modifier.fillMaxWidth().clipCard(fill = LabColors.Yellow).padding(12.dp), contentAlignment = Alignment.Center) { TopicIllustration(lesson.topic, Modifier.size(132.dp)) }
                     Text(lesson.title, style = MaterialTheme.typography.headlineSmall, color = LabColors.Ink, modifier = Modifier.semantics { heading() })
                     Text("${lesson.chapter} · ${lesson.level.label}", style = MaterialTheme.typography.bodyMedium, color = LabColors.InkMuted)
                     Text(lesson.examNote, style = MaterialTheme.typography.bodyMedium, color = LabColors.InkMuted)
+                    PhysicsScenePlayer(lesson.topic, null)
                     Column(Modifier.fillMaxWidth().clipCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Formulas", style = MaterialTheme.typography.titleMedium, color = LabColors.Ink, modifier = Modifier.semantics { heading() })
                         lesson.formulas.forEach { Text(it, style = MaterialTheme.typography.titleMedium, color = LabColors.Ink) }

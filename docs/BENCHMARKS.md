@@ -115,11 +115,11 @@ Frame timing is from `dumpsys gfxinfo` (UI thread, Demo Replay is mostly Compose
 
 Measured 2026-12-20, USB-attached, 1 device, 1 run each.
 
-- Release APK (`app-release.apk`, signed, `apksigner verify` passed): 129.6 MB (135,933,984 bytes), SHA-256 `b43705613f766260d556a3246316a6ebbff10d17cdcb13dd29e7986d2892bd46`.
+- Release APK (`app-release.apk`, signed, `apksigner verify` passed): 129.7 MB (135983136 bytes), SHA-256 `8514c4575ffb9ebeb0f2e587ccc325afd2dc1404176baaa70d758b8ab2ba380f`.
 - Release cold start (`am start -W`, after `force-stop`): TotalTime 539 ms, WaitTime 555 ms. `AndroidRuntime:E` empty after launch (0 crashes).
 - Stress test: 10 bounce cycles, 0 crashes, 0 OOMs, 0 LMK kills. **Debug build — stress hooks require a debuggable APK**; release was not stress-tested.
 - Janky frames in that debug run were 916 of 963 (95.12%), p50/p90/p99 18/23/77 ms. This is a debug build on Compose replay screens, not the live camera; no release-build jank was measured.
-- **Release-build frame timing (`dumpsys gfxinfo`, interactive UI navigation, not the live camera):** 4,614 frames rendered, 26 janky (0.56%), p50/p90/p95/p99 5/8/9/16 ms. Measured on the release APK after browsing the Syllabus and solving a sample question; this is separate from the debug-build stress numbers above, which stay as reported.
+- **Release-build frame timing (`dumpsys gfxinfo`, interactive UI navigation incl. the animated physics scene player, not the live camera):** 5,980 frames rendered, 46 janky (0.77%), p50/p90/p95/p99 5/10/11/16 ms. Measured on the release APK after the scene-player build: Home grid, Projectile lesson animation, solved sample question, Guide sheet; 0 AndroidRuntime errors.
 - Teacher model (release build, Demo Replay bounce to EXPLAIN): `Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm` (~1.4 GB on device), 9.6–10.0 tokens/s (two runs), process RSS ~2.1 GB (2127.6 MB), 0 crashes, real coach text shown (no "model file not installed" message). One run.
 
 ### Pendulum stress run — CPH2487 (debug build)

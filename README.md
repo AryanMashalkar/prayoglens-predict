@@ -19,7 +19,7 @@ live experiments: a 40 mm ping-pong ball bouncing (restitution) and an ID-badge 
 **What works now**
 
 - Scan a question (camera, gallery or typed text): 9 offline NCERT physics topics solved by the deterministic engine, alongside the two labs.
-- An offline 9-topic Syllabus (formulas, intuition, common mistake, sample question) on Android and web, with a direct "Learn" jump from every solved question into its lesson.
+- An offline 9-topic Syllabus (custom-illustrated concept grid, formulas, intuition, common mistake, sample question) on Android and web, an in-app Guide sheet, a direct "Learn" jump from every solved question into its lesson, and an offline animated physics free-body/motion player (play, replay, scrubber, solved values labelled) on Android and web.
 - Predict → Observe → Explain for both experiments, from recorded runs (web and app) or live camera + microphone (app).
 - Every number (g, restitution, energy loss, damping, period) comes from the deterministic solver, never from AI.
 - The tutor is the grounded template coach by default, in English and Hindi, and works fully offline.
