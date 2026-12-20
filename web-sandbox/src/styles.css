@@ -272,3 +272,12 @@ kbd { font-family: var(--font-mono); background: var(--paper); border: var(--bor
 .syl-formulas { list-style: none; padding: 0; display: grid; gap: .4rem; }
 .syl-formulas code { font-size: 1.1rem; }
 .syl-mistake { border: 3px solid #111; border-radius: 12px; background: #ffe3d6; padding: .75rem 1rem; }
+
+/* topic figures, syllabus cards, guide */
+.topic-fig { display: block; flex: none; }
+.syl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-3); padding: 0; list-style: none; }
+.syl-item a { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); height: 100%; padding: var(--space-3); text-align: center; background: var(--sun); border: var(--border); border-radius: var(--radius-lg); color: var(--ink); text-decoration: none; }
+.syl-hero { display: flex; justify-content: center; padding: var(--space-3); background: var(--sun); border: var(--border); border-radius: var(--radius-lg); }
+.syl-pill { padding: 1px var(--space-2); font-size: 0.75rem; font-weight: 700; background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius-pill); }
+.guide-btn { width: 44px; height: 44px; font: italic 700 1.25rem Georgia, serif; color: var(--ink); background: var(--paper); border: var(--border); border-radius: 50%; cursor: pointer; }
+.guide-list { padding-left: var(--space-5); }

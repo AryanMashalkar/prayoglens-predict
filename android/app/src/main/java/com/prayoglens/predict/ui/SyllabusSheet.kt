@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -89,6 +90,7 @@ fun SyllabusOverlay(
                     if (openedFromIndex) {
                         OutlinedButton(onClick = { topic = null }, modifier = Modifier.heightIn(min = 48.dp)) { Text("← All topics") }
                     }
+                    Box(Modifier.fillMaxWidth().clipCard(fill = LabColors.Yellow).padding(12.dp), contentAlignment = Alignment.Center) { TopicIllustration(lesson.topic, Modifier.size(132.dp)) }
                     Text(lesson.title, style = MaterialTheme.typography.headlineSmall, color = LabColors.Ink, modifier = Modifier.semantics { heading() })
                     Text("${lesson.chapter} · ${lesson.level.label}", style = MaterialTheme.typography.bodyMedium, color = LabColors.InkMuted)
                     Text(lesson.examNote, style = MaterialTheme.typography.bodyMedium, color = LabColors.InkMuted)

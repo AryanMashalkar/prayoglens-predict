@@ -83,6 +83,7 @@ function Shell() {
   const lab = useLab();
   const { toast } = useToast();
   const [help, setHelp] = useState(false);
+  const [guide, setGuide] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const firstRoute = useRef(true);
@@ -150,6 +151,9 @@ function Shell() {
             </a>
           ))}
         </nav>
+        <button type="button" className="guide-btn" aria-label="About and guide" onClick={() => setGuide(true)}>
+          i
+        </button>
       </header>
       <main id="main" ref={mainRef} tabIndex={-1}>
         <ErrorBoundary resetKey={route.path}>
@@ -193,6 +197,20 @@ function Shell() {
             </div>
           ))}
         </dl>
+        <form method="dialog" className="row">
+          <button className="btn primary" autoFocus>
+            Close
+          </button>
+        </form>
+      </Dialog>
+      <Dialog open={guide} title="Guide" onClose={() => setGuide(false)}>
+        <ul className="guide-list">
+          <li><strong>Live labs: Predict, Observe, Explain.</strong> Guess the result, watch the measurement, see why you were off.</li>
+          <li><strong>Solver: Snap, Solve, Learn.</strong> Paste a textbook problem, get the worked answer and animation, then open its lesson.</li>
+          <li><strong>Learn by Concept.</strong> Formulas, intuition and a sample question for 9 topics (Syllabus tab).</li>
+        </ul>
+        <p>Runs 100% offline in your browser: 2 labs and 9 deterministic solvers, nothing sent anywhere. The on-device Qwen AI coach exists only in the Android app, where it loads when the .litertlm file is present in files/models/; otherwise a grounded template coach runs.</p>
+        <p><strong>Tip:</strong> in the Android app, turn Demo Replay Mode ON for instant sample runs, or OFF to use the live camera.</p>
         <form method="dialog" className="row">
           <button className="btn primary" autoFocus>
             Close

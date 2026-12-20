@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { LEVEL_LABEL, SYLLABUS, SYLLABUS_ORDER, type Lesson, type SyllabusLevel } from "../ncert/syllabus";
 import type { NcertTopic } from "../ncert/types";
+import { TopicIllustration } from "./TopicIllustration";
 
 type Filter = "ALL" | SyllabusLevel;
 const FILTERS: { id: Filter; label: string }[] = [
@@ -26,6 +27,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
       <p>
         <a className="btn secondary" href="#/syllabus">← All topics</a>
       </p>
+      <div className="syl-hero"><TopicIllustration topic={lesson.id} size={132} /></div>
       <h2 id="lesson-title">{lesson.title}</h2>
       <p className="hint">
         {lesson.chapter} · <strong>{LEVEL_LABEL[lesson.level]}</strong> · {lesson.examNote}
@@ -76,7 +78,9 @@ export function SyllabusPanel() {
         {shown.map((l) => (
           <li key={l.id} className="syl-item">
             <a href={lessonHref(l.id)}>
+              <TopicIllustration topic={l.id} />
               <strong>{l.title}</strong>
+              <span className="syl-pill">LESSON</span>
               <span className="hint">{l.chapter} · {LEVEL_LABEL[l.level]}</span>
               <code>{l.formulas[0]}</code>
             </a>

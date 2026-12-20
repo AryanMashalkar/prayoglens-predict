@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -244,7 +245,7 @@ fun SessionApp(vm: SessionViewModel) {
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when (state.phase) {
-                        SessionPhase.IDLE -> HomeScreen(state, c, onScan = vm::openScan, onSyllabus = { syllabus = SyllabusRequest(null) })
+                        SessionPhase.IDLE -> HomeScreen(state, c, onScan = vm::openScan, onLesson = { syllabus = SyllabusRequest(it) })
                         SessionPhase.CALIBRATING -> CalibrateScreen(state, horizon, stabilizer.mode, c, visionStatus, onUseGuide = {
                             val g = FrameGeometry.guide(rootSize.width.toFloat(), rootSize.height.toFloat(), state.experimentType == ExperimentType.BALL_BOUNCE)
                             val img = visionStatus
@@ -350,27 +351,34 @@ internal fun PhaseHeader(phase: SessionPhase) {
 // ------------------------------------------------------------------ IDLE
 
 @Composable
-internal fun HomeScreen(state: SessionUiState, c: SessionController, onScan: () -> Unit = {}, onSyllabus: () -> Unit = {}) {
+internal fun HomeScreen(state: SessionUiState, c: SessionController, onScan: () -> Unit = {}, onLesson: (com.prayoglens.ncert.NcertTopic) -> Unit = {}) {
     val context = LocalContext.current
     var permissionNote by remember { mutableStateOf<String?>(null) }
+    var showGuide by remember { mutableStateOf(false) }
+    var levelFilter by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<SyllabusLevel?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         permissionNote = permissionOutcomeNote(granted)
         if (granted.values.all { it }) c.begin()
     }
+    if (showGuide) AppGuideSheet(onDismiss = { showGuide = false })
 
     ReadableColumn(spacing = 16.dp) {
-        Text(
-            "Your Intuition vs. Nature",
-            style = LabType.poster.copy(fontSize = 40.sp, lineHeight = 42.sp),
-            color = LabColors.Ink,
-            modifier = Modifier.semantics { heading() },
-        )
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "Your Intuition vs. Nature",
+                style = LabType.poster.copy(fontSize = 40.sp, lineHeight = 42.sp),
+                color = LabColors.Ink,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            GuideButton { showGuide = true }
+        }
         Text(
             "Predict what will happen, watch it happen, then explore the gap. Every guess teaches something.",
             style = MaterialTheme.typography.bodyLarge,
             color = LabColors.InkMuted,
         )
 
+        SectionHeader("Live Camera Labs", "LIVE LAB", LabColors.Green)
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ExperimentCard(
                 type = ExperimentType.BALL_BOUNCE,
@@ -387,9 +395,6 @@ internal fun HomeScreen(state: SessionUiState, c: SessionController, onScan: () 
                 onSelect = { c.selectExperiment(ExperimentType.DAMPED_PENDULUM) },
             )
         }
-
-        ScanEntryCard(onScan)
-        SyllabusEntryCard(onSyllabus)
 
         Row(
             modifier = Modifier
@@ -435,7 +440,86 @@ internal fun HomeScreen(state: SessionUiState, c: SessionController, onScan: () 
                 }
             }
         }
+
+        SectionHeader("Scan a Question", null, LabColors.Lavender)
+        ScanEntryCard(onScan)
+
+        SectionHeader("Learn by Concept", "LESSON", LabColors.Yellow)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = levelFilter == null, onClick = { levelFilter = null }, label = { Text("All") })
+            SyllabusLevel.values().forEach { l ->
+                FilterChip(selected = levelFilter == l, onClick = { levelFilter = l }, label = { Text(l.label) })
+            }
+        }
+        // Plain Row/Column grid: this screen already scrolls, so a lazy grid would nest scrollables and crash.
+        SyllabusCatalog.all.filter { levelFilter == null || it.level == levelFilter }.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                pair.forEach { l -> LessonCard(l, onLesson, Modifier.weight(1f)) }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        Text(
+            "More chapters (Class 5–8 & B.Tech) are on the roadmap — same offline engine.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = LabColors.InkMuted,
+        )
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun LessonCard(l: Lesson, onOpen: (com.prayoglens.ncert.NcertTopic) -> Unit, modifier: Modifier) {
+    Column(
+        modifier = modifier
+            .clipCard(fill = LabColors.Yellow)
+            .clickable(role = Role.Button, onClickLabel = "Open lesson ${l.title}") { onOpen(l.topic) }
+            .padding(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        TopicIllustration(l.topic, Modifier.size(88.dp))
+        Text(l.title, style = MaterialTheme.typography.titleSmall, color = LabColors.Ink, minLines = 2, maxLines = 2)
+        Pill("LESSON", LabColors.Paper)
+    }
+}
+
+/** Small outlined badge: LIVE LAB means the camera runs; LESSON means reading only. */
+@Composable
+internal fun Pill(text: String, fill: Color) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelSmall,
+        color = LabColors.Ink,
+        modifier = Modifier
+            .background(fill, RoundedCornerShape(50))
+            .border(1.5.dp, LabColors.Ink, RoundedCornerShape(50))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
+}
+
+@Composable
+private fun SectionHeader(title: String, badge: String?, badgeFill: Color) {
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title.uppercase(Locale.ROOT), style = MaterialTheme.typography.titleMedium, color = LabColors.Ink, modifier = Modifier.semantics { heading() })
+        if (badge != null) Pill(badge, badgeFill)
+    }
+}
+
+/** Drawn "i" in a circle, 48 dp touch target; opens the guide. */
+@Composable
+private fun GuideButton(onClick: () -> Unit) {
+    Canvas(
+        Modifier
+            .size(48.dp)
+            .clickable(role = Role.Button, onClickLabel = "Open the app guide", onClick = onClick)
+            .semantics { contentDescription = "About and guide" },
+    ) {
+        val u = size.minDimension / 48f
+        val ink = LabColors.Ink
+        drawCircle(LabColors.Paper, radius = 14f * u)
+        drawCircle(ink, radius = 14f * u, style = androidx.compose.ui.graphics.drawscope.Stroke(2.4f * u))
+        drawCircle(ink, radius = 1.9f * u, center = Offset(24f * u, 17.5f * u))
+        drawLine(ink, Offset(24f * u, 22f * u), Offset(24f * u, 31f * u), strokeWidth = 3f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round)
     }
 }
 
@@ -454,7 +538,7 @@ private fun ScanEntryCard(onScan: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text("SCAN A QUESTION", style = MaterialTheme.typography.titleMedium, color = LabColors.Ink, modifier = Modifier.semantics { contentDescription = "Scan a question" })
             Text(
-                "Photograph a physics problem from your book (9 NCERT topics, plus the bounce and pendulum labs). Get the answer, a moving diagram and the intuition. Works offline.",
+                "Don't know the topic? Snap a photo to solve and jump straight to its lesson.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = LabColors.InkMuted,
             )
@@ -1105,22 +1189,3 @@ private fun LiveCalibrateCard(
 /** Which syllabus lesson to open; a null [topic] opens the index. */
 internal data class SyllabusRequest(val topic: com.prayoglens.ncert.NcertTopic?)
 
-/** Home entry for the offline syllabus. */
-@Composable
-private fun SyllabusEntryCard(onOpen: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .clipCard(highlight = true, fill = LabColors.Yellow)
-            .clickable(role = Role.Button, onClickLabel = "Browse the syllabus", onClick = onOpen)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text("BROWSE SYLLABUS", style = MaterialTheme.typography.titleMedium, color = LabColors.Ink, modifier = Modifier.semantics { contentDescription = "Browse syllabus" })
-            Text("Nine offline topics: formulas, intuition and a sample question for each.", style = MaterialTheme.typography.bodyMedium, color = LabColors.InkMuted)
-        }
-        Text("→", style = MaterialTheme.typography.headlineMedium, color = LabColors.Ink, modifier = Modifier.padding(start = 8.dp).clearAndSetSemantics {})
-    }
-}

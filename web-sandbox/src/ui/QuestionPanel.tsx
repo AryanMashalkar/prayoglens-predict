@@ -561,6 +561,10 @@ export function QuestionPanel() {
         <p><a className="btn primary" href={lessonHref(ncert.solution.topic)}>Learn: {SYLLABUS[ncert.solution.topic].title} →</a></p>
       )}
 
+      {parsed !== null && solution !== null && parsed.experiment !== null && (
+        <p><a className="btn secondary" href={lessonHref(parsed.experiment === "DAMPED_PENDULUM" ? "SHM_PENDULUM" : "FREE_FALL")}>Learn: {parsed.experiment === "DAMPED_PENDULUM" ? "Simple pendulum and SHM" : "Free fall"} →</a></p>
+      )}
+
       {parsed !== null && (
         <div aria-live="polite">
           <p className="status">{statusMessage(parsed)}</p>
